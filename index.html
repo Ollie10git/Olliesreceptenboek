@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ollies receptenboek</title>
+<meta name="description" content="Persoonlijk receptenboek met ingrediënten, macro's per persoon en een boodschappenlijst.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recepten">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="theme-color" content="#d93a24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1b1016);--ink:light-dark(#2a1420,#f6ece9);--muted:light-dark(#76606b,#b9a6ae);
+--card:light-dark(#fbf1ee,#27171f);--line:light-dark(#ecdcd6,#3c2731);
+--tom:light-dark(#d93a24,#b42f1c);--saf:#f4b400;--aub:light-dark(#2a1420,#f6ece9);
+--ok:light-dark(#2f7d4f,#6fcf97);
+--mc:light-dark(#e98a2b,#f0a24f);--mf:light-dark(#c2467a,#e07aa6);--mp:light-dark(#3a6fb5,#7aa8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+a{color:inherit}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--tom);color:#fff;
+padding:calc(env(safe-area-inset-top) + 6px) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
+display:flex;align-items:center;gap:6px;min-height:52px}
+.bar .t{flex:1;font-family:"Young Serif",Georgia,serif;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:4px}
+.ib{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:inherit;padding:0 10px;position:relative}
+.ib:hover{background:rgba(255,255,255,.14)}
+.ib svg{width:22px;height:22px}
+.badge{position:absolute;top:4px;right:2px;background:var(--saf);color:#2a1420;font-size:12px;font-weight:700;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.hero{background:var(--tom);color:#fff;padding:10px 0 26px}
+.hero .wrap{padding-bottom:0}
+.hero h1{font-size:clamp(34px,8vw,52px)}
+.hero p{margin:6px 0 16px;opacity:.92}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1 1 220px;height:48px;border-radius:14px;border:0;padding:0 16px;font-size:16px;background:#fff;color:#2a1420}
+.search select{height:48px;border-radius:14px;border:0;padding:0 12px;font-size:16px;background:rgba(255,255,255,.18);color:#fff}
+.search select option{color:#2a1420}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--aub);color:var(--bg);border-color:var(--aub)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;margin-top:16px}
+.card{display:flex;flex-direction:column;background:var(--card);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.ph{aspect-ratio:4/3;width:100%;object-fit:cover;display:block;background:var(--line)}
+.card .b{padding:12px 14px 14px}
+.card h3{font-size:20px;margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:14px}
+.meta b{color:var(--ink);font-weight:700}
+.fav{color:var(--saf)}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--tom);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.btn.sec{background:var(--card);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--tom);border:1.5px solid var(--tom)}
+.btn svg{width:20px;height:20px}
+.btn:disabled{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* detail */
+.dhero{margin:0 calc(-1 * max(16px,env(safe-area-inset-left)))}
+.dhero .ph{aspect-ratio:16/10;max-height:42vh}
+.dtitle{padding:18px 0 6px}
+.dtitle h1{font-size:clamp(32px,7vw,48px)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{background:var(--card);border-radius:8px;padding:2px 10px;font-size:14px;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.stat{background:var(--card);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-weight:600;border:0}
+.stat small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.pers{display:flex;align-items:center;gap:8px;background:var(--aub);color:var(--bg);border-radius:16px;padding:6px}
+.pers button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(127,127,127,.25);color:inherit;font-size:24px;font-weight:700;line-height:1}
+.pers .n{min-width:92px;text-align:center;font-weight:700;line-height:1.15}
+.pers .n small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;width:34px;height:40px;padding:0;color:var(--line);font-size:26px;line-height:1}
+.stars button.on{color:var(--saf)}
+
+.nut{background:var(--card);border-radius:20px;padding:18px;margin:8px 0 4px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.nut{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}}
+.kc{font-family:"Young Serif",Georgia,serif;font-size:clamp(44px,10vw,64px);line-height:1}
+.kc small{font-family:Figtree,sans-serif;font-size:16px;color:var(--muted);margin-inline-start:6px}
+.kcsub{color:var(--muted);font-size:14px;margin-top:6px}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin-bottom:12px}
+.split i{display:block;height:100%}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mac{border-radius:14px;background:var(--bg);padding:10px 12px}
+.mac b{display:block;font-size:22px;line-height:1.2}
+.mac span{font-size:13px;color:var(--muted)}
+.mac small{display:block;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:0}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 40px;margin-top:6px}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+.sec-h h2{font-size:26px}
+ul.ing{list-style:none;margin:0;padding:0}
+ul.ing li{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px}
+ul.ing li label{flex:1}
+.ah{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:10px;color:#00a0e2;font-weight:700;font-size:13px;text-decoration:none}
+.ah:hover{background:var(--card)}
+ul.ing label{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;cursor:pointer}
+ul.ing input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--tom);flex:none}
+ul.ing .tx{flex:1}
+ul.ing .q{font-weight:700}
+ul.ing .k{flex:none;color:var(--muted);font-size:14px;text-align:end;white-space:nowrap}
+ul.ing .k small{display:block;font-size:12px}
+ul.ing input:checked ~ .tx{text-decoration:line-through;color:var(--muted)}
+.warn{color:var(--tom);font-size:13px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:14px;padding:12px 4px;border-radius:12px;cursor:pointer}
+ol.steps li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--tom);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.steps li.done{color:var(--muted)}
+ol.steps li.done::before{content:"✓";background:var(--ok)}
+.note{background:var(--card);border-radius:14px;padding:14px 16px;white-space:pre-wrap}
+.src{overflow-wrap:anywhere}
+.fine{color:var(--muted);font-size:13px}
+
+/* form */
+form.f{display:grid;gap:16px;max-width:820px;margin:18px auto 0}
+.f label{display:grid;gap:6px;font-weight:600}
+.f small{color:var(--muted);font-weight:400}
+.f input,.f select,.f textarea{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+.f input[type=file]{min-height:0}
+.f textarea{min-height:150px;resize:vertical;line-height:1.5}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+.photo{display:grid;gap:10px}
+.photo img{width:100%;max-height:260px;object-fit:cover;border-radius:14px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fh{font-weight:600}
+.ings{display:grid;gap:10px}
+.ir{background:var(--card);border-radius:16px;padding:10px}
+.ir .top{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 44px;gap:8px;align-items:center}
+@media(max-width:520px){.ir .top{grid-template-columns:minmax(0,1fr) 76px 84px 40px}.ir .top .nm{grid-column:1/-1}}
+.ir .nm{min-width:0}
+.ir .top input,.ir .top select{min-height:44px;padding:8px 10px}
+.ir .x{border:0;background:none;width:44px;height:44px;color:var(--muted);font-size:24px}
+.ir details{margin-top:6px}
+.ir summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 2px;list-style-position:inside}
+.ir summary b{color:var(--ink)}
+.ir .mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:6px}
+.ir .mx label{font-size:13px;font-weight:600;gap:3px}
+.ir .mx input{min-height:44px;padding:8px 10px}
+.tot{background:var(--aub);color:var(--bg);border-radius:14px;padding:12px 14px;font-weight:600}
+.tot small{display:block;opacity:.75;font-weight:400;font-size:13px;color:inherit}
+.sticky-save{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
+
+/* shopping */
+.shop{max-width:720px;margin:0 auto}
+.shop h1{font-size:clamp(32px,7vw,44px);margin:20px 0 4px}
+.add{display:flex;gap:8px;margin:14px 0}
+.add input{flex:1;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+ul.shopl{list-style:none;margin:0;padding:0}
+ul.shopl li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+ul.shopl label{flex:1;display:flex;gap:12px;align-items:center;padding:12px 2px;cursor:pointer}
+ul.shopl input{width:22px;height:22px;accent-color:var(--tom);flex:none}
+ul.shopl input:checked + span{text-decoration:line-through;color:var(--muted)}
+ul.shopl small{display:block;color:var(--muted);font-size:13px}
+.x{border:0;background:none;width:44px;height:44px;color:var(--muted);font-size:22px;flex:none}
+
+.login{max-width:440px;margin:28px auto 0;display:grid;gap:14px}
+.login h1{font-size:clamp(30px,7vw,40px)}
+.login input{width:100%;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:18px}
+.notice.err{color:var(--tom)}
+.notice{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:12px;color:var(--muted);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;background:var(--aub);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:50;max-width:90vw;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(20,8,14,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.modal .box{background:var(--bg);border-radius:18px;padding:22px;max-width:380px;width:100%}
+.modal h2{font-size:24px;margin-bottom:8px}
+.modal .row{justify-content:flex-end;margin-top:18px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;border:0;background:var(--aub);color:var(--bg);box-shadow:0 6px 20px rgba(42,20,32,.3);display:grid;place-items:center;z-index:15}
+.fab svg{width:28px;height:28px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button class="ib" id="back" aria-label="Terug" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <span class="t" id="bartitle">Ollies receptenboek</span>
+  <button class="ib" id="cart" aria-label="Boodschappenlijst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg><span class="badge" id="cartn" hidden>0</span></button>
+  <button class="ib" id="acct" aria-label="Inloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+</header>
+<main id="view"><div class="wrap"><p class="notice">Recepten laden…</p></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/supabase.js"></script>
+<script>
+{
+/* ---------- Supabase ---------- */
+const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
+const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
+const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
+const sb=SB_READY?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+
+/* ---------- built-in nutrition list: name | carbs | fat | protein (per 100 g) | g per piece | g per tablespoon ---------- */
+const DBTXT=`kipfilet|0|1.5|23
+kippendijfilet|0|8|19
+rundergehakt|0|15|20
+half-om-half gehakt|0|20|18
+kipgehakt|0|8|19
+biefstuk|0|5|22
+varkenshaas|0|3|22
+spekjes|0|25|16
+ham|1|3|20|||
+rookworst|2|27|12|275
+zalmfilet|0|13|20|125
+kabeljauwfilet|0|0.7|18|125
+tonijn in water (uitgelekt)|0|1|25
+garnalen|0|1|20
+ei|0.7|10|12.5|55
+tofu|2|5|12
+tempeh|9|11|19
+pasta (droog)|70|1.5|12.5
+spaghetti (droog)|70|1.5|12.5
+volkorenpasta (droog)|62|2.5|14
+rijst (droog)|78|0.6|7
+zilvervliesrijst (droog)|74|2.5|7.5
+basmatirijst (droog)|78|0.6|8
+couscous (droog)|72|1.5|12.5
+quinoa (droog)|64|6|14
+mie (droog)|70|2|12
+aardappel|15|0.1|2|150
+krieltjes|15|0.1|2
+zoete aardappel|18|0.1|1.6|250
+volkorenbrood|41|3.5|10|35
+wrap|50|7|8|60
+naanbrood|48|8|9|90
+havermout|59|7|13.5
+bloem|73|1.2|10||8
+halfvolle melk|4.7|1.5|3.5
+volle melk|4.6|3.5|3.4
+griekse yoghurt|3.5|10|6
+magere yoghurt|4|0.1|4
+magere kwark|4|0.2|9
+slagroom|3|35|2||15
+kookroom|4|15|2.5||15
+creme fraiche|3|30|2.5||15
+geraspte kaas|0|31|24
+mozzarella|1|18|18|125
+feta|1|21|15
+parmezaan|0|29|35
+roomkaas|4|24|6||15
+boter|0.6|82|0.7||15
+olijfolie|0|100|0||13
+zonnebloemolie|0|100|0||13
+ui|7|0.1|1.2|100
+rode ui|7|0.1|1.2|100
+knoflook|28|0.5|6|5
+tomaat|3|0.2|0.9|100
+cherrytomaten|3.5|0.2|0.9|15
+paprika|5|0.3|1|150
+courgette|2.5|0.3|1.5|250
+aubergine|3|0.2|1|300
+broccoli|3|0.4|3|400
+bloemkool|3|0.3|2|600
+spinazie|1|0.4|2.8
+champignons|0.5|0.3|3
+wortel|7|0.2|0.7|70
+prei|5|0.3|1.5|200
+komkommer|2|0.1|0.7|350
+sla|1.5|0.2|1.3
+rucola|2|0.7|2.6
+avocado|2|15|2|150
+sperziebonen|4|0.2|2
+doperwten|10|0.4|5.5
+mais (blik, uitgelekt)|15|1.2|3
+kikkererwten (blik, uitgelekt)|14|2.5|7
+kidneybonen (blik, uitgelekt)|13|0.5|7.5
+zwarte bonen (blik, uitgelekt)|14|0.5|7.5
+linzen (droog)|50|1.5|24
+tomatenblokjes (blik)|4|0.2|1.2
+tomatenpuree|15|0.3|4.5||16
+passata|5|0.2|1.4
+kokosmelk|3|18|1.8||15
+pindakaas|13|50|25||16
+cashewnoten|27|46|18
+walnoten|7|65|15
+amandelen|7|52|25
+banaan|20|0.3|1.2|120
+appel|12|0.2|0.3|150
+blauwe bessen|12|0.3|0.7
+aardbeien|6|0.4|0.7
+citroen|3|0.3|1|100
+limoen|5|0.2|0.7|60
+honing|80|0|0.4||21
+suiker|100|0|0||12
+ahornsiroop|67|0|0||20
+sojasaus|5|0|8||16
+ketjap manis|50|0|3||18
+pesto|5|45|5||15
+mayonaise|2|75|1||15
+balsamicoazijn|17|0|0.5||15
+mosterd|5|5|6||15
+groentebouillon|0.5|0.2|0.2
+kippenbouillon|0.5|0.3|0.5
+zout|0|0|0||18
+peper|0|0|0||6
+gedroogde kruiden|0|0|0||3
+verse kruiden|3|0.5|3`;
+const BASE=new Map();
+DBTXT.split('\n').forEach(l=>{const [n,c,f,p,st,el]=l.split('|');BASE.set(n.toLowerCase(),{name:n,c:+c,f:+f,p:+p,st:st?+st:0,el:el?+el:0})});
+
+const UNITS=[['g','g'],['ml','ml'],['stuk','stuk'],['el','el'],['tl','tl'],['snuf','snufje']];
+const CATS=['Ontbijt','Lunch','Diner','Soep','Bijgerecht','Salade','Dessert','Gebak','Snack','Drinken','Overig'];
+const CAT_COL={Ontbijt:'#f4b400',Lunch:'#e98a2b',Diner:'#d93a24',Soep:'#c2582f',Bijgerecht:'#7a9a3a',Salade:'#4f9a5b',Dessert:'#c2467a',Gebak:'#a8673a',Snack:'#e0702b',Drinken:'#3a86b5',Overig:'#7a6470'};
+const S={recipes:new Map(),shop:new Map(),loaded:false,stale:false,err:'',q:'',cat:'',sort:'recent',favOnly:false,
+  pers:{},checked:{},done:{},draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
+const $=id=>document.getElementById(id);
+const view=$('view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>(p||'r')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blobUrl=p=>SB_URL+'/storage/v1/object/public/fotos/'+encodeURIComponent(p);
+const body=o=>{const {id,...x}=o;return x};
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const ICON={
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
+};
+
+/* ---------- nutrition maths ---------- */
+// lookup: own saved ingredients first (latest wins), then built-in list
+function lookup(name){
+  const k=String(name||'').trim().toLowerCase();if(!k)return null;
+  let own=null,t=0;
+  for(const r of S.recipes.values())for(const i of ingOf(r))if(String(i.name).trim().toLowerCase()===k&&(i.c||i.f||i.p)&&(r.updated||0)>=t){own=i;t=r.updated||0}
+  if(own)return{name:own.name,c:own.c,f:own.f,p:own.p,st:own.st||0,el:own.el||0};
+  return BASE.get(k)||null;
+}
+function grams(i){
+  const q=num(i.qty);
+  switch(i.unit){case'stuk':return i.st?q*i.st:null;case'el':return q*(i.el||15);case'tl':return q*((i.el||15)/3);case'snuf':return 0;default:return q}
+}
+function macro(i,f=1){
+  const g=grams(i);if(g==null)return{c:0,f:0,p:0,k:0,miss:true};
+  const c=g*num(i.c)/100*f,fa=g*num(i.f)/100*f,p=g*num(i.p)/100*f;
+  return{c,f:fa,p,k:4*c+9*fa+4*p,miss:!(num(i.c)||num(i.f)||num(i.p))&&i.unit!=='snuf'&&g>0}
+}
+function totals(ings,f=1){
+  const t={c:0,f:0,p:0,k:0,miss:0};
+  for(const i of ings){const m=macro(i,f);t.c+=m.c;t.f+=m.f;t.p+=m.p;t.k+=m.k;if(m.miss)t.miss++}
+  return t;
+}
+function ingOf(r){
+  if(Array.isArray(r.ingredients))return r.ingredients;
+  return String(r.ingredients||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({name:s,qty:'',unit:'g',c:0,f:0,p:0}));
+}
+const r0=v=>Math.round(v);
+const r1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+function fmtQty(v,unit){
+  if(!v)return'';
+  if((unit==='g'||unit==='ml')&&v>=10)return String(v>=100?Math.round(v/5)*5:Math.round(v));
+  if(v>=10)return String(Math.round(v));
+  const w=Math.floor(v),fr=v-w;
+  for(const [n,ch] of [[0,''],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾'],[1,'']]){
+    if(Math.abs(fr-n)<.04){const ww=n===1?w+1:w;return ch?(ww?ww+ch:ch):String(ww)}}
+  return r1(v);
+}
+function ingText(i,f=1){
+  const q=fmtQty(num(i.qty)*f,i.unit);
+  if(i.unit==='snuf')return(q&&q!=='1'?q+' snufjes ':'snufje ')+i.name;
+  if(i.unit==='stuk')return(q?q+' × ':'')+i.name;
+  return(q?q+' '+i.unit+' ':'')+i.name;
+}
+const ahUrl=n=>'https://www.ah.nl/zoeken?query='+encodeURIComponent(String(n||'').replace(/\s*\(.*?\)\s*/g,' ').trim());
+const ahLink=n=>`<a class="ah" href="${esc(ahUrl(n))}" target="_blank" rel="noopener" aria-label="Zoek ${esc(n)} op ah.nl" title="Zoek op ah.nl">AH</a>`;
+const mins=m=>{m=+m;if(!m)return'';const h=Math.floor(m/60),x=m%60;return h?(h+' u'+(x?' '+x+' min':'')):x+' min'};
+
+function placeholder(r){
+  const c=CAT_COL[r.category]||CAT_COL.Overig;
+  const l=esc((r.title||'?').trim().charAt(0).toUpperCase());
+  return `<svg class="ph" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${c}"/><circle cx="200" cy="150" r="104" fill="#fff" opacity=".22"/><circle cx="200" cy="150" r="78" fill="#fff" opacity=".9"/><circle cx="200" cy="150" r="60" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="3"/><path d="M78 92v42M70 92v26a8 8 0 0 0 16 0V92M78 140v80" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><path d="M322 92c-12 6-14 30-14 46h14v82" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85"/><text x="200" y="172" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="64" fill="${c}">${l}</text></svg>`;
+}
+const photo=r=>r.photo?`<img class="ph" src="${esc(blobUrl(r.photo))}" alt="" loading="lazy">`:placeholder(r);
+const baseP=r=>Math.max(1,parseInt(r.servings)||2);
+
+/* ---------- routing ---------- */
+const route=()=>{const h=location.hash.slice(1);
+  if(h==='nieuw')return{v:'edit'};
+  if(h==='boodschappen')return{v:'shop'};
+  if(h==='inloggen')return{v:'login'};
+  if(h==='account')return{v:'account'};
+  let m=h.match(/^r-([a-z0-9]+)$/);if(m)return{v:'detail',id:m[1]};
+  m=h.match(/^bewerk-([a-z0-9]+)$/);if(m)return{v:'edit',id:m[1]};
+  return{v:'list'}};
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+function back(){const r=route();if(r.v==='edit'&&r.id)go('r-'+r.id);else go('')}
+
+function setBar(t,b){$('bartitle').textContent=t;$('back').hidden=!b}
+function updateCart(){$('cart').hidden=!S.canEdit;$('acct').setAttribute('aria-label',S.user?'Account':'Inloggen');const n=[...S.shop.values()].filter(x=>!x.done).length;$('cartn').textContent=n;$('cartn').hidden=!n}
+function render(){
+  const r=route();updateCart();
+  if(r.v==='list')renderList();else if(r.v==='detail')renderDetail(r.id);else if(r.v==='edit')renderEdit(r.id);else if(r.v==='login')renderLogin();else if(r.v==='account')renderAccount();else renderShop();
+}
+function statusNote(){
+  if(S.err)return `<p class="notice">${esc(S.err)}</p>`;
+  if(!S.loaded)return `<p class="notice">${S.stale?'De database reageert nog niet. Controleer je verbinding; je recepten verschijnen zodra die er is.':'Recepten laden…'}</p>`;
+  if(S.stale)return `<p class="notice">Je ziet de laatst bewaarde versie: de database is nu niet bereikbaar.</p>`;
+  return '';
+}
+
+/* ---------- list ---------- */
+const kpp=r=>totals(ingOf(r)).k/baseP(r);
+function filtered(){
+  const q=S.q.trim().toLowerCase();
+  let a=[...S.recipes.values()];
+  if(S.cat)a=a.filter(r=>r.category===S.cat);
+  if(S.favOnly)a=a.filter(r=>r.fav);
+  if(q)a=a.filter(r=>[r.title,r.category,(r.tags||[]).join(' '),ingOf(r).map(i=>i.name).join(' '),r.notes].join(' ').toLowerCase().includes(q));
+  const by={recent:(x,y)=>(y.created||0)-(x.created||0),az:(x,y)=>String(x.title).localeCompare(String(y.title),'nl'),
+    rating:(x,y)=>(y.rating||0)-(x.rating||0),time:(x,y)=>(+x.time||9999)-(+y.time||9999),
+    kcal:(x,y)=>kpp(x)-kpp(y),prot:(x,y)=>totals(ingOf(y)).p/baseP(y)-totals(ingOf(x)).p/baseP(x)};
+  return a.sort(by[S.sort]||by.recent);
+}
+function renderList(){
+  setBar('Ollies receptenboek',false);
+  const used=new Set([...S.recipes.values()].map(r=>r.category));
+  view.innerHTML=`
+  <section class="hero"><div class="wrap">
+    <h1>Wat eten we?</h1>
+    <p id="count"></p>
+    <div class="search">
+      <input id="q" type="search" placeholder="Zoek op naam, ingrediënt of tag" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search" aria-label="Zoeken">
+      <select id="sort" aria-label="Sorteren">
+        <option value="recent">Nieuwste eerst</option><option value="az">A–Z</option>
+        <option value="kcal">Minste kcal p.p.</option><option value="prot">Meeste eiwit p.p.</option>
+        <option value="rating">Beste beoordeling</option><option value="time">Snelste eerst</option>
+      </select>
+    </div>
+  </div></section>
+  <div class="wrap">
+    <div class="chips" id="chips"></div>
+    ${statusNote()}
+    <div class="grid" id="grid"></div>
+  </div>
+  ${S.canEdit?`<button class="fab" id="fab" aria-label="Nieuw recept">${ICON.plus}</button>`:''}`;
+  $('sort').value=S.sort;
+  $('chips').innerHTML=[`<button class="chip" data-c="">Alles</button>`,`<button class="chip" data-fav="1">★ Favorieten</button>`,
+    ...CATS.filter(c=>used.has(c)).map(c=>`<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`)].join('');
+  markChips();drawGrid();
+}
+function markChips(){
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fav?String(S.favOnly):String(!S.favOnly&&b.dataset.c===S.cat)));
+}
+function drawGrid(){
+  const g=$('grid');if(!g)return;
+  const a=filtered(),n=S.recipes.size;
+  $('count').textContent=n?`${n} ${n===1?'recept':'recepten'} met voedingswaarden`:'Je recepten, met macro’s per persoon';
+  if(!a.length){
+    g.innerHTML=!S.loaded?'':n?`<div class="empty" style="grid-column:1/-1"><h2>Niets gevonden</h2><p>Probeer een ander woord of een andere categorie.</p></div>`
+      :S.canEdit?`<div class="empty" style="grid-column:1/-1"><h2>Je receptenboek is nog leeg</h2><p>Voeg je eerste gerecht toe met ingrediënten; de macro’s worden automatisch berekend.</p><p><a class="btn" href="#nieuw">${ICON.plus} Eerste recept toevoegen</a></p></div>`
+      :`<div class="empty" style="grid-column:1/-1"><h2>Nog geen recepten</h2><p>Hier verschijnen de recepten zodra ze zijn toegevoegd.</p></div>`;
+    return;
+  }
+  g.innerHTML=a.map(r=>{const t=totals(ingOf(r)),b=baseP(r);
+    return `<a class="card" href="#r-${esc(r.id)}">${photo(r)}<div class="b"><h3>${esc(r.title||'Zonder titel')}</h3>
+    <div class="meta">${r.fav?'<span class="fav">★</span>':''}${t.k?`<span><b>${r0(t.k/b)} kcal</b> p.p.</span><span>${r0(t.p/b)} g eiwit</span>`:''}<span>${esc(r.category||'Overig')}</span>${r.time?`<span>${esc(mins(r.time))}</span>`:''}</div></div></a>`}).join('');
+}
+
+/* ---------- detail ---------- */
+function renderDetail(id){
+  const r=S.recipes.get(id);
+  if(!r){setBar('Recept',true);view.innerHTML=`<div class="wrap">${S.loaded?'<div class="empty"><h2>Recept niet gevonden</h2><p><a class="btn sec" href="#">Naar alle recepten</a></p></div>':statusNote()}</div>`;return}
+  setBar(r.title||'Recept',true);
+  const base=baseP(r),pp=S.pers[id]||base,f=pp/base;
+  const ings=ingOf(r),st=String(r.steps||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const chk=S.checked[id]||(S.checked[id]=new Set()),dn=S.done[id]||(S.done[id]=new Set());
+  const T=totals(ings,f),P={c:T.c/pp,f:T.f/pp,p:T.p/pp,k:T.k/pp};
+  const ek={c:P.c*4,f:P.f*9,p:P.p*4},es=ek.c+ek.f+ek.p||1;
+  const src=/^https:\/\//i.test(r.source||'')?`<p class="src">Bron: <a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source.replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a></p>`:(r.source?`<p class="src">Bron: ${esc(r.source)}</p>`:'');
+  view.innerHTML=`<div class="wrap">
+    <div class="dhero">${photo(r)}</div>
+    <div class="dtitle"><h1>${esc(r.title||'Zonder titel')}</h1></div>
+    <div class="tags"><span class="tag">${esc(r.category||'Overig')}</span>${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="stats">
+      <div class="pers"><button id="minus" aria-label="Eén persoon minder">−</button><div class="n" aria-live="polite">${pp} ${pp===1?'persoon':'personen'}<small>${pp===base?'zoals het recept':'recept is voor '+base}</small></div><button id="plus" aria-label="Eén persoon meer">+</button></div>
+      ${r.time?`<div class="stat"><div><small>Tijd</small>${esc(mins(r.time))}</div></div>`:''}
+      <div class="stat"><div><small>Beoordeling</small><div class="stars">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${i<=(r.rating||0)?'on':''}" ${S.canEdit?'':'disabled'} aria-label="${i} ster${i>1?'ren':''}">★</button>`).join('')}</div></div></div>
+      <button class="stat" id="favb" aria-pressed="${!!r.fav}" ${S.canEdit?'':'disabled'}><span class="${r.fav?'fav':''}" style="font-size:22px">${r.fav?'★':'☆'}</span>${r.fav?'Favoriet':'Maak favoriet'}</button>
+    </div>
+    <section class="nut" aria-label="Voedingswaarden">
+      <div><div class="kc">${r0(P.k)}<small>kcal per persoon</small></div>
+        <div class="kcsub">Totaal voor ${pp} ${pp===1?'persoon':'personen'}: <b>${r0(T.k)} kcal</b> · ${r0(T.c)} g koolh. · ${r0(T.f)} g vet · ${r0(T.p)} g eiwit</div></div>
+      <div>
+        <div class="split" title="Verdeling van de energie">${[['c','--mc'],['f','--mf'],['p','--mp']].map(([k,v])=>`<i style="width:${(ek[k]/es*100).toFixed(1)}%;background:var(${v})"></i>`).join('')}</div>
+        <div class="macros">
+          <div class="mac"><span><i class="dot" style="background:var(--mc)"></i>Koolhydraten</span><b>${r1(P.c)} g</b><small>${r0(ek.c/es*100)}% van de energie</small></div>
+          <div class="mac"><span><i class="dot" style="background:var(--mf)"></i>Vetten</span><b>${r1(P.f)} g</b><small>${r0(ek.f/es*100)}% van de energie</small></div>
+          <div class="mac"><span><i class="dot" style="background:var(--mp)"></i>Eiwitten</span><b>${r1(P.p)} g</b><small>${r0(ek.p/es*100)}% van de energie</small></div>
+        </div>
+      </div>
+    </section>
+    ${T.miss?`<p class="warn">Van ${T.miss} ${T.miss===1?'ingrediënt ontbreken':'ingrediënten ontbreken'} de macro’s; die tellen nog niet mee. ${S.canEdit?'Vul ze aan via Bewerken.':''}</p>`:''}
+    <div class="cols">
+      <section>
+        <div class="sec-h"><h2>Ingrediënten</h2>${ings.length&&S.canEdit?`<button class="btn sec" id="toshop">${ICON.cart} Op lijst</button>`:''}</div>
+        ${ings.length?`<ul class="ing">${ings.map((i,n)=>{const m=macro(i,f);return `<li><label><input type="checkbox" data-i="${n}" ${chk.has(n)?'checked':''}><span class="tx">${esc(ingText(i,f))}</span><span class="k">${m.miss?'<span class="warn">geen macro’s</span>':(m.k?`${r0(m.k)} kcal<small>${r0(m.c)}k · ${r0(m.f)}v · ${r0(m.p)}e</small>`:'')}</span></label>${ahLink(i.name)}</li>`}).join('')}</ul>`:'<p class="notice">Nog geen ingrediënten.</p>'}
+        <p class="fine">k = koolhydraten, v = vet, e = eiwit, in grammen voor ${pp} ${pp===1?'persoon':'personen'}. Waarden uit de ingebouwde lijst zijn richtwaarden op basis van Nederlandse voedingstabellen; met AH zoek je het product op ah.nl en vind je de exacte waarden van de verpakking.</p>
+      </section>
+      <section>
+        <div class="sec-h"><h2>Bereiding</h2></div>
+        ${st.length?`<ol class="steps">${st.map((l,n)=>`<li data-i="${n}" class="${dn.has(n)?'done':''}" role="button" tabindex="0" aria-pressed="${dn.has(n)}">${esc(l)}</li>`).join('')}</ol>`:'<p class="notice">Nog geen stappen.</p>'}
+        ${r.notes?`<div class="sec-h"><h2>Notities</h2></div><div class="note">${esc(r.notes)}</div>`:''}
+        ${src}
+      </section>
+    </div>
+    ${S.canEdit?`<div class="row" style="margin-top:28px"><a class="btn" href="#bewerk-${esc(id)}">${ICON.edit} Bewerken</a><button class="btn danger" id="del">Verwijderen</button></div>`:''}
+  </div>`;
+  const setP=v=>{S.pers[id]=Math.max(1,Math.min(50,v));snap();renderDetail(id)};
+  $('minus').onclick=()=>setP(pp-1);$('plus').onclick=()=>setP(pp+1);
+  view.querySelectorAll('ul.ing input').forEach(c=>c.onchange=()=>{const n=+c.dataset.i;c.checked?chk.add(n):chk.delete(n)});
+  view.querySelectorAll('ol.steps li').forEach(li=>{const t=()=>{const n=+li.dataset.i;dn.has(n)?dn.delete(n):dn.add(n);li.classList.toggle('done');li.setAttribute('aria-pressed',dn.has(n))};li.onclick=t;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+  if(S.canEdit){view.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;patch(id,{rating:r.rating===s?0:s})});
+  $('favb').onclick=()=>patch(id,{fav:!r.fav});}
+  if($('toshop'))$('toshop').onclick=()=>addToShop(r,ings.map(i=>({t:ingText(i,f),q:i.name})));
+  if($('del'))$('del').onclick=()=>confirmBox('Recept verwijderen?',`“${r.title||'Zonder titel'}” wordt definitief verwijderd.`,'Verwijderen',()=>removeRecipe(id));
+}
+
+/* ---------- edit ---------- */
+const newIng=()=>({k:uid('i'),name:'',qty:'',unit:'g',c:'',f:'',p:'',st:'',el:''});
+function blank(){return{title:'',category:'Diner',tags:'',servings:2,time:'',ing:[newIng()],steps:'',notes:'',source:''}}
+function needLogin(t){setBar(t,true);view.innerHTML=`<div class="wrap"><div class="empty"><h2>Log in om dit te gebruiken</h2><p>Alleen bewerkers kunnen recepten toevoegen en de boodschappenlijst gebruiken.</p><p><a class="btn" href="#inloggen">Inloggen</a></p></div></div>`}
+function renderEdit(id){
+  if(!S.canEdit)return needLogin(id?'Bewerken':'Nieuw recept');
+  const r=id?S.recipes.get(id):null;
+  if(id&&!r){setBar('Bewerken',true);view.innerHTML=`<div class="wrap">${S.loaded?'<div class="empty"><h2>Recept niet gevonden</h2></div>':statusNote()}</div>`;return}
+  const key=id||'nieuw';
+  if(!S.draft||S.draft.key!==key){
+    S.draft=r?{key,title:r.title||'',category:r.category||'Overig',tags:(r.tags||[]).join(', '),servings:baseP(r),time:r.time||'',
+      ing:ingOf(r).map(i=>({k:uid('i'),name:i.name||'',qty:i.qty??'',unit:i.unit||'g',c:i.c??'',f:i.f??'',p:i.p??'',st:i.st||'',el:i.el||''})),
+      steps:r.steps||'',notes:r.notes||'',source:r.source||''}:{key,...blank()};
+    if(!S.draft.ing.length)S.draft.ing.push(newIng());
+    S.pendingPhoto=null;S.removePhoto=false;
+  }
+  const d=S.draft;
+  setBar(id?'Recept bewerken':'Nieuw recept',true);
+  const curPhoto=S.pendingPhoto?S.pendingPhoto.url:(!S.removePhoto&&r?.photo?blobUrl(r.photo):'');
+  const names=new Set([...BASE.values()].map(x=>x.name));
+  for(const rr of S.recipes.values())for(const i of ingOf(rr))if(i.name)names.add(i.name);
+  view.innerHTML=`<div class="wrap"><form class="f" id="form" novalidate>
+    <label>Naam van het gerecht<input type="text" id="f-title" placeholder="Bijv. Kip teriyaki met rijst" value="${esc(d.title)}"></label>
+    <div class="two">
+      <label>Categorie<select id="f-category">${CATS.map(c=>`<option ${c===d.category?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+      <label>Voor hoeveel personen<input type="number" id="f-servings" inputmode="numeric" min="1" max="50" value="${esc(d.servings)}"></label>
+      <label>Tijd (minuten)<input type="number" id="f-time" inputmode="numeric" min="0" value="${esc(d.time)}"></label>
+    </div>
+    <div>
+      <div class="fh">Ingrediënten</div>
+      <p class="fine" style="margin:2px 0 10px">Kies een ingrediënt uit de lijst en de macro’s worden ingevuld. Staat het er niet in, vul dan zelf de waarden per 100 g in (staat op de verpakking). Die onthoudt de app voor je volgende recepten.</p>
+      <div class="ings" id="ings">${d.ing.map(ingRow).join('')}</div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn sec" id="adding">${ICON.plus} Ingrediënt toevoegen</button></div>
+      <div class="tot" id="tot" style="margin-top:12px"></div>
+    </div>
+    <label>Bereiding <small>Eén stap per regel.</small>
+      <textarea id="f-steps" placeholder="Snijd de kip in blokjes.&#10;Kook de rijst volgens de verpakking.">${esc(d.steps)}</textarea></label>
+    <div class="photo">
+      <span class="fh">Foto</span>
+      ${curPhoto?`<img src="${esc(curPhoto)}" alt="Foto van het gerecht">`:''}
+      ${S.canEdit?`<div class="row"><span class="btn sec file">${ICON.cam} ${curPhoto?'Andere foto':'Foto kiezen of maken'}<input type="file" id="f-photo" accept="image/*" aria-label="Foto kiezen"></span>${curPhoto?'<button type="button" class="btn ghost" id="rmphoto">Foto weghalen</button>':''}</div>`:''}
+    </div>
+    <label>Tags <small>Gescheiden door komma’s, bijv. high protein, snel, meal prep</small><input type="text" id="f-tags" value="${esc(d.tags)}"></label>
+    <label>Notities<textarea id="f-notes" style="min-height:90px">${esc(d.notes)}</textarea></label>
+    <label>Bron <small>Website of kookboek</small><input type="text" id="f-source" inputmode="url" value="${esc(d.source)}"></label>
+    <datalist id="ingdb">${[...names].sort((a,b)=>a.localeCompare(b,'nl')).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <p class="notice" id="ferr" hidden></p>
+    <div class="sticky-save row"><button class="btn" type="submit" id="save">Opslaan</button><button class="btn ghost" type="button" id="cancel">Annuleren</button></div>
+  </form></div>`;
+  ['title','category','servings','time','steps','tags','notes','source'].forEach(k=>$('f-'+k).addEventListener('input',e=>{d[k]=e.target.value;if(k==='servings')drawTot();snap()}));
+  const box=$('ings');
+  box.addEventListener('input',e=>{
+    const el=e.target,row=el.closest('.ir');if(!row||!el.dataset.f)return;
+    const it=d.ing.find(x=>x.k===row.dataset.k);if(!it)return;
+    it[el.dataset.f]=el.value;
+    if(el.dataset.f==='name'){const m=lookup(el.value);if(m){Object.assign(it,{c:m.c,f:m.f,p:m.p,st:m.st||'',el:m.el||''});
+      if(m.st&&!it.qtyTouched&&it.unit==='g'&&!it.qty)it.unit='stuk';fillMx(row,it)}}
+    if(el.dataset.f==='name'){const a=row.querySelector('.ahlink');if(a)a.href=ahUrl(el.value)}
+    if(el.dataset.f==='qty')it.qtyTouched=true;
+    if(el.dataset.f==='unit')toggleSt(row,it);
+    rowSum(row,it);drawTot();snap();
+  });
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+    d.ing=d.ing.filter(x=>x.k!==b.dataset.rm);if(!d.ing.length)d.ing.push(newIng());
+    b.closest('.ir').remove();if(!box.children.length)box.insertAdjacentHTML('beforeend',ingRow(d.ing[0]));drawTot();snap()});
+  $('adding').onclick=()=>{const it=newIng();d.ing.push(it);box.insertAdjacentHTML('beforeend',ingRow(it));box.lastElementChild.querySelector('input').focus();drawTot();snap()};
+  box.querySelectorAll('.ir').forEach(row=>{const it=d.ing.find(x=>x.k===row.dataset.k);if(it)rowSum(row,it)});
+  drawTot();
+  $('cancel').onclick=()=>{S.draft=null;S.pendingPhoto=null;snap();back()};
+  if($('f-photo'))$('f-photo').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;
+    try{const b=await shrink(fl);if(S.pendingPhoto)URL.revokeObjectURL(S.pendingPhoto.url);S.pendingPhoto={blob:b,url:URL.createObjectURL(b)};S.removePhoto=false;renderEdit(id)}
+    catch(err){toast('Deze foto kon niet worden gelezen. Probeer een andere.')}};
+  if($('rmphoto'))$('rmphoto').onclick=()=>{S.pendingPhoto=null;S.removePhoto=true;renderEdit(id)};
+  $('form').onsubmit=e=>{e.preventDefault();saveRecipe(id)};
+}
+function ingRow(it){
+  const k=esc(it.k);
+  return `<div class="ir" data-k="${k}">
+    <div class="top">
+      <input class="nm" data-f="name" list="ingdb" placeholder="Ingrediënt, bijv. kipfilet" value="${esc(it.name)}" aria-label="Ingrediënt" autocomplete="off">
+      <input data-f="qty" inputmode="decimal" placeholder="Aantal" value="${esc(it.qty)}" aria-label="Hoeveelheid">
+      <select data-f="unit" aria-label="Eenheid">${UNITS.map(([v,l])=>`<option value="${v}" ${v===it.unit?'selected':''}>${l}</option>`).join('')}</select>
+      <button type="button" class="x" data-rm="${k}" aria-label="Ingrediënt weghalen">×</button>
+    </div>
+    <details><summary></summary>
+      <div class="mx">
+        <label>Koolhydraten<input data-f="c" inputmode="decimal" value="${esc(it.c)}" placeholder="g per 100 g"></label>
+        <label>Vetten<input data-f="f" inputmode="decimal" value="${esc(it.f)}" placeholder="g per 100 g"></label>
+        <label>Eiwitten<input data-f="p" inputmode="decimal" value="${esc(it.p)}" placeholder="g per 100 g"></label>
+        <label class="stl" ${it.unit==='stuk'?'':'hidden'}>Gram per stuk<input data-f="st" inputmode="decimal" value="${esc(it.st)}" placeholder="bijv. 150"></label>
+      </div>
+      <p class="fine" style="margin:6px 0 0"><a class="ahlink" href="${esc(ahUrl(it.name))}" target="_blank" rel="noopener" style="color:#00a0e2;font-weight:700">Zoek op ah.nl</a> voor de voedingswaarden van het product. Waarden per 100 g (of ml). kcal wordt berekend: 4 per gram koolhydraat en eiwit, 9 per gram vet.</p>
+    </details>
+  </div>`;
+}
+function fillMx(row,it){['c','f','p','st'].forEach(f=>{const i=row.querySelector(`[data-f="${f}"]`);if(i)i.value=it[f]??''});
+  row.querySelector('[data-f="unit"]').value=it.unit;toggleSt(row,it)}
+function toggleSt(row,it){row.querySelector('.stl').hidden=it.unit!=='stuk'}
+function rowSum(row,it){
+  const s=row.querySelector('summary'),m=macro(it);
+  const has=num(it.c)||num(it.f)||num(it.p);
+  if(!it.name.trim()){s.innerHTML='Macro’s';return}
+  if(it.unit==='stuk'&&!num(it.st)){s.innerHTML='<span class="warn">Vul in hoeveel gram één stuk weegt</span>';return}
+  if(!has&&it.unit!=='snuf'){s.innerHTML='<span class="warn">Niet in de lijst: vul macro’s in</span>';row.querySelector('details').open=true;return}
+  s.innerHTML=`<b>${r0(m.k)} kcal</b> · ${r1(m.c)} g koolh. · ${r1(m.f)} g vet · ${r1(m.p)} g eiwit`;
+}
+function drawTot(){
+  const d=S.draft,t=totals(d.ing.filter(i=>i.name.trim())),n=Math.max(1,parseInt(d.servings)||2);
+  $('tot').innerHTML=`Per persoon: ${r0(t.k/n)} kcal · ${r1(t.c/n)} g koolh. · ${r1(t.f/n)} g vet · ${r1(t.p/n)} g eiwit<small>Totaal recept (${n} pers.): ${r0(t.k)} kcal${t.miss?` · ${t.miss} zonder macro’s`:''}</small>`;
+}
+
+/* ---------- shopping ---------- */
+function renderShop(){
+  if(!S.canEdit)return needLogin('Boodschappen');
+  setBar('Boodschappen',true);
+  const items=[...S.shop.values()].sort((a,b)=>(a.done-b.done)||((a.created||0)-(b.created||0)));
+  const open=items.filter(x=>!x.done).length;
+  view.innerHTML=`<div class="wrap"><div class="shop">
+    <h1>Boodschappenlijst</h1>
+    <p style="color:var(--muted);margin:0">${items.length?`${open} nog te halen`:'Zet ingrediënten op de lijst vanuit een recept, of typ ze hieronder.'}</p>
+    ${statusNote()}
+    <form class="add" id="addf"><input id="newitem" placeholder="Iets toevoegen, bijv. 1 l melk" autocomplete="off" enterkeyhint="done" aria-label="Item toevoegen"><button class="btn" type="submit" aria-label="Toevoegen">${ICON.plus}</button></form>
+    <ul class="shopl">${items.map(x=>`<li><label><input type="checkbox" data-id="${esc(x.id)}" ${x.done?'checked':''}><span>${esc(x.text)}${x.from?`<small>${esc(x.from)}</small>`:''}</span></label>${ahLink(x.q||x.text)}<button class="x" data-del="${esc(x.id)}" aria-label="Weghalen">×</button></li>`).join('')}</ul>
+    ${items.length?`<div class="row" style="margin-top:18px"><button class="btn sec" id="copy">Kopiëren</button>${items.length-open?'<button class="btn ghost" id="clrdone">Afgevinkte wissen</button>':''}<button class="btn danger" id="clrall">Alles wissen</button></div>`:''}
+  </div></div>`;
+  $('addf').onsubmit=e=>{e.preventDefault();const v=$('newitem').value.trim();if(!v)return;$('newitem').value='';addItems([{text:v}]).then(()=>$('newitem')?.focus())};
+  view.querySelectorAll('ul.shopl input').forEach(c=>c.onchange=()=>writeShop(c.dataset.id,{done:c.checked}));
+  view.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delShop([b.dataset.del]));
+  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(items.filter(x=>!x.done).map(x=>'• '+x.text).join('\n'));toast('Lijst gekopieerd')}catch(e){toast('Kopiëren lukt hier niet')}};
+  if($('clrdone'))$('clrdone').onclick=()=>delShop(items.filter(x=>x.done).map(x=>x.id));
+  if($('clrall'))$('clrall').onclick=()=>confirmBox('Lijst leegmaken?','Alle items op je boodschappenlijst worden gewist.','Alles wissen',()=>delShop(items.map(x=>x.id)));
+}
+
+/* ---------- helpers ---------- */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function confirmBox(title,text,ok,fn){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button class="btn ghost" data-a="no">Annuleren</button><button class="btn" data-a="yes">${esc(ok)}</button></div></div>`;
+  m.onclick=e=>{const a=e.target.dataset.a;if(e.target===m||a==='no')m.remove();if(a==='yes'){m.remove();fn()}};
+  document.body.appendChild(m);m.querySelector('[data-a=yes]').focus();
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const sc=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.82));
+  }finally{URL.revokeObjectURL(url)}
+}
+function dbErr(e){
+  const m=String(e?.message||'');
+  if(e?.code==='42501'||/row-level security|permission|JWT/i.test(m))return 'Opslaan is niet toegestaan. Ben je ingelogd met een e-mailadres dat bewerker is?';
+  if(/quota|exceed|too large/i.test(m))return 'De opslag is vol. Verwijder oude recepten of foto’s om ruimte te maken.';
+  return 'Opslaan lukte niet. Controleer je verbinding en probeer het opnieuw.';
+}
+async function put(t,id,data){const {error}=await sb.from(t).upsert({id,data,updated_at:new Date().toISOString()});if(error)throw error}
+async function del(t,id){const {error}=await sb.from(t).delete().eq('id',id);if(error)throw error}
+async function uploadPhoto(b){const path=uid('f')+'.jpg';const {error}=await sb.storage.from('fotos').upload(path,b,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});if(error)throw error;return path}
+const dropPhoto=p=>{if(p)sb.storage.from('fotos').remove([p]).catch(()=>{})};
+
+/* ---------- writes ---------- */
+async function saveRecipe(id){
+  const d=S.draft;if(!d)return;
+  const err=$('ferr'),fail=m=>{err.hidden=false;err.textContent=m};
+  if(!d.title.trim()){fail('Geef het gerecht een naam.');$('f-title').focus();return}
+  if(!S.canEdit){fail('Log eerst in om recepten op te slaan.');return}
+  const btn=$('save');btn.disabled=true;btn.textContent='Opslaan…';
+  const old=id?S.recipes.get(id):null,rid=id||uid('r');
+  try{
+    let photoId=S.removePhoto?'':(old?.photo||'');
+    if(S.pendingPhoto){photoId=await uploadPhoto(S.pendingPhoto.blob)}
+    const ing=d.ing.filter(i=>i.name.trim()).map(i=>{const o={name:i.name.trim(),qty:num(i.qty),unit:i.unit,c:num(i.c),f:num(i.f),p:num(i.p)};
+      if(num(i.st))o.st=num(i.st);if(num(i.el))o.el=num(i.el);return o});
+    const rec={title:d.title.trim(),category:d.category||'Overig',servings:Math.max(1,parseInt(d.servings)||2),time:Math.max(0,parseInt(d.time)||0),
+      ingredients:ing,steps:String(d.steps||'').trim(),notes:String(d.notes||'').trim(),source:String(d.source||'').trim(),
+      tags:String(d.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,20),
+      photo:photoId,fav:!!old?.fav,rating:old?.rating||0,created:old?.created||Date.now(),updated:Date.now()};
+    await put('recipes',rid,rec);cacheSave();
+    if(old?.photo&&old.photo!==photoId)dropPhoto(old.photo);
+    S.recipes.set(rid,{id:rid,...rec});
+    if(S.pendingPhoto)URL.revokeObjectURL(S.pendingPhoto.url);
+    S.draft=null;S.pendingPhoto=null;S.removePhoto=false;delete S.pers[rid];snap();
+    toast(id?'Wijzigingen opgeslagen':'Recept toegevoegd');
+    go('r-'+rid);
+  }catch(e){btn.disabled=false;btn.textContent='Opslaan';fail(/storage|bucket|object|upload/i.test(String(e?.message||''))||e?.statusCode?'De foto kon niet worden geüpload. Probeer het opnieuw of sla op zonder foto.':dbErr(e))}
+}
+async function patch(id,p){
+  const r=S.recipes.get(id);if(!r||!S.canEdit)return;
+  const n={...r,...p};S.recipes.set(id,n);render();
+  try{await put('recipes',id,body(n));cacheSave()}catch(e){S.recipes.set(id,r);render();toast(dbErr(e))}
+}
+async function removeRecipe(id){
+  const r=S.recipes.get(id);if(!r||!S.canEdit)return;
+  try{await del('recipes',id);
+    dropPhoto(r.photo);
+    S.recipes.delete(id);cacheSave();toast('Recept verwijderd');go('')}
+  catch(e){toast(dbErr(e))}
+}
+async function addItems(arr){
+  if(!S.canEdit){toast('Log eerst in');return 0}
+  let n=0;
+  for(const x of arr){const id=uid('s');const it={text:x.text,q:x.q||'',from:x.from||'',done:false,created:Date.now()+n};
+    S.shop.set(id,{id,...it});
+    try{await put('shopping',id,it);n++}catch(e){S.shop.delete(id);toast(dbErr(e));break}}
+  render();return n;
+}
+async function addToShop(r,list){const n=await addItems(list.map(t=>({text:t.t,q:t.q,from:r.title})));if(n)toast(`${n} ${n===1?'ingrediënt':'ingrediënten'} op je boodschappenlijst`)}
+async function writeShop(id,p){
+  const x=S.shop.get(id);if(!x||!S.canEdit)return;
+  const n={...x,...p};S.shop.set(id,n);render();
+  try{await put('shopping',id,body(n))}catch(e){S.shop.set(id,x);render();toast(dbErr(e))}
+}
+async function delShop(ids){
+  if(!S.canEdit)return;
+  for(const id of ids){const x=S.shop.get(id);S.shop.delete(id);
+    try{await del('shopping',id)}catch(e){if(x)S.shop.set(id,x);toast(dbErr(e));break}}
+  render();
+}
+
+/* ---------- list controls ---------- */
+view.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;drawGrid()}});
+view.addEventListener('change',e=>{if(e.target.id==='sort'){S.sort=e.target.value;drawGrid()}});
+view.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');
+  if(c){if(c.dataset.fav){S.favOnly=!S.favOnly;S.cat=''}else{S.cat=c.dataset.c;S.favOnly=false}markChips();drawGrid();return}
+  if(e.target.closest('#fab'))go('nieuw');
+});
+$('back').onclick=back;
+$('cart').onclick=()=>go('boodschappen');
+$('acct').onclick=()=>go(S.user?'account':'inloggen');
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- login & account ---------- */
+function renderLogin(){
+  setBar('Inloggen',true);
+  const L=S.login;
+  if(S.user){location.replace('#');return}
+  view.innerHTML=`<div class="wrap"><form class="login" id="lf" novalidate>
+    <h1>Inloggen</h1>
+    <input id="lemail" type="email" inputmode="email" autocomplete="username" placeholder="E-mailadres" value="${esc(L.email)}" aria-label="E-mailadres">
+    <input id="lpw" type="password" autocomplete="current-password" placeholder="Wachtwoord" aria-label="Wachtwoord">
+    <button class="btn" type="submit" ${L.busy?'disabled':''}>${L.busy?'Inloggen…':'Inloggen'}</button>
+    ${L.msg?`<p class="notice ${L.err?'err':''}">${esc(L.msg)}</p>`:''}
+    <p class="fine">Iedereen kan de recepten bekijken. Inloggen is alleen nodig om recepten toe te voegen of te wijzigen.</p>
+  </form></div>`;
+  $('lf').onsubmit=async e=>{e.preventDefault();if(L.busy||!sb)return;
+    const em=$('lemail').value.trim(),pw=$('lpw').value;
+    if(!em||!pw){L.email=em;L.msg='Vul je e-mailadres en wachtwoord in.';L.err=true;return renderLogin()}
+    L.email=em;L.busy=true;L.msg='';renderLogin();
+    const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    L.busy=false;
+    if(error){L.err=true;L.msg=loginErr(error);renderLogin()}
+    else{S.login={email:'',msg:'',err:false,busy:false};toast('Je bent ingelogd');go('')}
+  };
+}
+function loginErr(e){
+  const m=String(e?.message||'');
+  if(/invalid login|invalid credentials/i.test(m))return 'E-mailadres of wachtwoord klopt niet.';
+  if(/not confirmed/i.test(m))return 'Dit account is nog niet bevestigd. Zet in Supabase bij de gebruiker "Auto Confirm" aan of maak hem opnieuw aan.';
+  if(/rate limit|too many/i.test(m))return 'Te veel pogingen. Wacht even en probeer het opnieuw.';
+  return 'Inloggen lukte niet: '+m;
+}
+function renderAccount(){
+  if(!S.user){go('inloggen');return}
+  setBar('Account',true);
+  view.innerHTML=`<div class="wrap"><div class="login">
+    <h1>Account</h1>
+    <p>Ingelogd als <b>${esc(S.user.email||'')}</b></p>
+    <p class="notice">${S.canEdit?'Je bent bewerker: je kunt recepten toevoegen, wijzigen en verwijderen.':'Je kunt recepten bekijken. Dit e-mailadres staat niet in de lijst met bewerkers, dus wijzigen kan niet.'}</p>
+    ${S.canEdit?'<button class="btn sec" id="backup">Back-up downloaden</button>':''}
+    <button class="btn ghost" id="logout">Uitloggen</button>
+  </div></div>`;
+  $('logout').onclick=async()=>{await sb.auth.signOut();toast('Je bent uitgelogd');go('')};
+  if($('backup'))$('backup').onclick=()=>{
+    const data=JSON.stringify({gemaakt:new Date().toISOString(),recepten:[...S.recipes.values()]},null,2);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    const d=new Date();a.download=`recepten-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+}
+
+/* ---------- keep a half-typed recipe if the app reloads ---------- */
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function snap(){ls.set('rb-draft',{draft:S.draft,pers:S.pers})}
+function cacheSave(){ls.set('rb-cache',[...S.recipes.values()])}
+{const d=ls.get('rb-draft');if(d?.draft)S.draft=d.draft;if(d?.pers)S.pers=d.pers;
+ const c=ls.get('rb-cache');if(Array.isArray(c)){c.forEach(r=>r&&r.id&&S.recipes.set(r.id,r));if(c.length)S.loaded=true}}
+render();
+
+/* ---------- database ---------- */
+async function loadAll(){
+  if(!sb)return;
+  const timer=setTimeout(()=>{S.stale=true;render()},10000);
+  try{
+    const [r,sh]=await Promise.all([sb.from('recipes').select('id,data'),S.canEdit?sb.from('shopping').select('id,data'):Promise.resolve({data:[]})]);
+    if(r.error)throw r.error;
+    S.recipes=new Map((r.data||[]).map(x=>[x.id,{id:x.id,...x.data}]));
+    S.shop=new Map((sh.data||[]).map(x=>[x.id,{id:x.id,...x.data}]));
+    S.loaded=true;S.stale=false;S.err='';cacheSave();
+  }catch(e){S.loaded=true;if(S.recipes.size)S.stale=true;else S.err='De recepten konden niet worden geladen. Controleer je verbinding en open de app opnieuw.'}
+  clearTimeout(timer);
+  if(route().v!=='edit'||!S.draft)render();
+}
+async function setUser(u){
+  S.user=u||null;S.canEdit=false;
+  if(u){const {data}=await sb.rpc('is_editor');S.canEdit=data===true}
+  await loadAll();render();
+}
+if(!sb){S.loaded=true;S.err=window.supabase?'De app is nog niet gekoppeld aan de database: vul de Publishable key in.':'De app kon niet starten. Controleer je verbinding en open hem opnieuw.';render()}
+else{
+  let first=true;
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='TOKEN_REFRESHED')return;
+    const u=session?.user||null;
+    if(first||ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED'){first=false;setTimeout(()=>setUser(u),0)}
+  });
+  let last=Date.now();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>15000){last=Date.now();if(route().v!=='edit')loadAll()}});
+}
+}
+</script>
+</body>
+</html>
