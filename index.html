@@ -212,7 +212,7 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='6';
+const APP_VERSION='7';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -340,9 +340,9 @@ const BASE=new Map();
 DBTXT.split('\n').forEach(l=>{const [n,c,f,p,st,el]=l.split('|');BASE.set(n.toLowerCase(),{name:n,c:+c,f:+f,p:+p,st:st?+st:0,el:el?+el:0})});
 
 const UNITS=[['g','g'],['ml','ml'],['stuk','stuk'],['el','el'],['tl','tl'],['snuf','snufje']];
-const CATS=['Ontbijt','Lunch','Avondeten','Snack','Fine dining'];
-const CAT_COL={Ontbijt:'#f4b400',Lunch:'#e98a2b',Avondeten:'#d93a24',Snack:'#3a86b5','Fine dining':'#2a1420'};
-const OLD_CAT={Diner:'Avondeten',Soep:'Avondeten',Bijgerecht:'Avondeten',Salade:'Lunch',Dessert:'Snack',Gebak:'Snack',Drinken:'Snack',Overig:'Avondeten'};
+const CATS=['Ontbijt','Lunch','Avondeten','Bijgerechten','Snack','Fine dining'];
+const CAT_COL={Ontbijt:'#f4b400',Lunch:'#e98a2b',Avondeten:'#d93a24',Bijgerechten:'#4f9a5b',Snack:'#3a86b5','Fine dining':'#2a1420'};
+const OLD_CAT={Diner:'Avondeten',Soep:'Avondeten',Bijgerecht:'Bijgerechten',Salade:'Lunch',Dessert:'Snack',Gebak:'Snack',Drinken:'Snack',Overig:'Avondeten'};
 const catOf=r=>CATS.includes(r?.category)?r.category:(OLD_CAT[r?.category]||'Avondeten');
 const S={recipes:new Map(),shop:new Map(),loaded:false,stale:false,err:'',q:'',cat:'',sort:'recent',favOnly:false,
   pers:{},checked:{},done:{},draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
