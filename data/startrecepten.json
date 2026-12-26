@@ -919,19 +919,20 @@
     "name": "ESN Dark Chocolate-reep",
     "qty": 2,
     "unit": "stuk",
-    "c": 0,
-    "f": 0,
-    "p": 0,
+    "c": 29,
+    "f": 21,
+    "p": 32,
     "st": 45
    }
   ],
-  "steps": "",
-  "notes": "Volgens schema per persoon: 190 kcal. 190 kcal per reep. Vul de koolhydraten, vetten en eiwitten per 100 g in vanaf de verpakking (Bewerken → ingrediënt → Macro's).",
+  "steps": "Pak uit en eet op.",
+  "notes": "Volgens schema per persoon: 190 kcal. Macro's volgens ah.nl (ESN Designer Protein Bar Dark Chocolate, per 100 g): 29 g koolhydraten, 21 g vet, 32 g eiwit; reep van 45 g. De verpakking noemt 398 kcal per 100 g (± 179 kcal per reep); de app rekent met 4/9/4 kcal per gram en komt iets hoger uit.",
   "source": "Voedingsschema",
+  "_prev": 1798399984000,
   "photo": "",
   "fav": false,
   "rating": 0,
   "created": 1798399984000,
-  "updated": 1798399984000
+  "updated": 1798400500000
  }
 ]

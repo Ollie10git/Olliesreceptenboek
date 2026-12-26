@@ -212,7 +212,7 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='3';
+const APP_VERSION='4';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -831,7 +831,7 @@ function renderAccount(){
     <h1>Account</h1>
     <p>Ingelogd als <b>${esc(S.user.email||'')}</b></p>
     <p class="notice">${S.canEdit?'Je bent bewerker: je kunt recepten toevoegen, wijzigen en verwijderen.':'Je kunt recepten bekijken. Dit e-mailadres staat niet in de lijst met bewerkers, dus wijzigen kan niet.'}</p>
-    ${S.canEdit?`<button class="btn" id="imp">Recepten uit je schema importeren</button>
+    ${S.canEdit?`<button class="btn" id="imp">Recepten uit je schema importeren of bijwerken</button>
     <button class="btn sec" id="backup">Back-up downloaden</button>
     <span class="btn sec file">Back-up terugzetten<input type="file" id="restore" accept="application/json,.json" aria-label="Back-up kiezen"></span>`:''}
     <button class="btn sec" id="upd">App bijwerken</button>
@@ -844,7 +844,7 @@ function renderAccount(){
     const b=$('imp');b.disabled=true;b.textContent='Importeren…';
     try{const r=await fetch('data/startrecepten.json',{cache:'no-store'});if(!r.ok)throw new Error('http');await importList(await r.json())}
     catch(e){toast(e?.code||e?.message&&e.message!=='http'?dbErr(e):'Het schema kon niet worden geladen.')}
-    b.disabled=false;b.textContent='Recepten uit je schema importeren'};
+    b.disabled=false;b.textContent='Recepten uit je schema importeren of bijwerken'};
   if($('restore'))$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{const j=JSON.parse(await f.text());await importList(Array.isArray(j)?j:j.recepten||[])}catch(err){toast(err?.code?dbErr(err):'Dit bestand is geen geldige back-up.')}};
   if($('backup'))$('backup').onclick=()=>{
@@ -855,12 +855,17 @@ function renderAccount(){
 }
 
 async function importList(list){
-  const todo=list.filter(r=>r&&typeof r.id==='string'&&/^[a-z0-9]+$/.test(r.id)&&r.title&&!S.recipes.has(r.id));
-  if(!todo.length){toast('Alle recepten staan er al in');return}
+  const ok=list.filter(r=>r&&typeof r.id==='string'&&/^[a-z0-9]+$/.test(r.id)&&r.title);
+  // new recipes, plus newer versions of recipes the user has not edited since they were imported
+  const add=ok.filter(r=>!S.recipes.has(r.id));
+  const upd=ok.filter(r=>{const e=S.recipes.get(r.id);return e&&r._prev&&e.updated===r._prev});
+  const todo=[...add,...upd].map(r=>{const {_prev,...x}=r;return x});
+  if(!todo.length){toast('Alles is al up-to-date');return}
   const {error}=await sb.from('recipes').upsert(todo.map(r=>({id:r.id,data:body(r),updated_at:new Date().toISOString()})));
   if(error)throw error;
   todo.forEach(r=>S.recipes.set(r.id,r));cacheSave();
-  toast(`${todo.length} ${todo.length===1?'recept':'recepten'} toegevoegd`);go('');
+  const m=[add.length?`${add.length} ${add.length===1?'recept':'recepten'} toegevoegd`:'',upd.length?`${upd.length} bijgewerkt`:''].filter(Boolean).join(', ');
+  toast(m);go('');
 }
 
 /* ---------- app updates ---------- */
