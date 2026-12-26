@@ -212,7 +212,7 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='7';
+const APP_VERSION='8';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -422,6 +422,7 @@ const route=()=>{const h=location.hash.slice(1);
   if(h==='boodschappen')return{v:'shop'};
   if(h==='inloggen')return{v:'login'};
   if(h==='account')return{v:'account'};
+  if(h==='plakken')return{v:'paste'};
   let m=h.match(/^r-([a-z0-9]+)$/);if(m)return{v:'detail',id:m[1]};
   m=h.match(/^bewerk-([a-z0-9]+)$/);if(m)return{v:'edit',id:m[1]};
   return{v:'list'}};
@@ -432,7 +433,7 @@ function setBar(t,b){$('bartitle').textContent=t;$('back').hidden=!b}
 function updateCart(){$('cart').hidden=!S.canEdit;$('acct').setAttribute('aria-label',S.user?'Account':'Inloggen');const n=[...S.shop.values()].filter(x=>!x.done).length;$('cartn').textContent=n;$('cartn').hidden=!n}
 function render(){
   const r=route();updateCart();
-  if(r.v==='list')renderList();else if(r.v==='detail')renderDetail(r.id);else if(r.v==='edit')renderEdit(r.id);else if(r.v==='login')renderLogin();else if(r.v==='account')renderAccount();else renderShop();
+  if(r.v==='list')renderList();else if(r.v==='detail')renderDetail(r.id);else if(r.v==='edit')renderEdit(r.id);else if(r.v==='login')renderLogin();else if(r.v==='account')renderAccount();else if(r.v==='paste')renderPaste();else renderShop();
 }
 function statusNote(){
   if(S.err)return `<p class="notice">${esc(S.err)}</p>`;
@@ -831,7 +832,8 @@ function renderAccount(){
     <h1>Account</h1>
     <p>Ingelogd als <b>${esc(S.user.email||'')}</b></p>
     <p class="notice">${S.canEdit?'Je bent bewerker: je kunt recepten toevoegen, wijzigen en verwijderen.':'Je kunt recepten bekijken. Dit e-mailadres staat niet in de lijst met bewerkers, dus wijzigen kan niet.'}</p>
-    ${S.canEdit?`<button class="btn" id="imp">Recepten uit je schema importeren of bijwerken</button>
+    ${S.canEdit?`<a class="btn" href="#plakken">Recept plakken</a>
+    <button class="btn sec" id="imp">Recepten uit je schema importeren of bijwerken</button>
     <button class="btn sec" id="backup">Back-up downloaden</button>
     <span class="btn sec file">Back-up terugzetten<input type="file" id="restore" accept="application/json,.json" aria-label="Back-up kiezen"></span>`:''}
     <button class="btn sec" id="upd">App bijwerken</button>
@@ -865,7 +867,30 @@ async function importList(list){
   if(error)throw error;
   todo.forEach(r=>S.recipes.set(r.id,r));cacheSave();
   const m=[add.length?`${add.length} ${add.length===1?'recept':'recepten'} toegevoegd`:'',upd.length?`${upd.length} bijgewerkt`:''].filter(Boolean).join(', ');
-  toast(m);go('');
+  toast(m);go(todo.length===1?'r-'+todo[0].id:'');
+}
+
+function renderPaste(){
+  if(!S.canEdit)return needLogin('Recept plakken');
+  setBar('Recept plakken',true);
+  view.innerHTML=`<div class="wrap"><form class="login f" id="pf" novalidate style="max-width:640px">
+    <h1>Recept plakken</h1>
+    <p>Plak hier de tekst die je van Claude hebt gekregen (begint met <b>{</b> of <b>[</b>) en tik op Toevoegen.</p>
+    <textarea id="ptext" style="min-height:220px;font-size:14px;font-family:ui-monospace,Menlo,monospace" placeholder='{"title": "…", "ingredients": […]}' aria-label="Recepttekst"></textarea>
+    <button class="btn" type="submit" id="padd">Toevoegen</button>
+    <p class="notice err" id="perr" hidden></p>
+  </form></div>`;
+  $('pf').onsubmit=async e=>{e.preventDefault();
+    const err=$('perr'),fail=m=>{err.hidden=false;err.textContent=m};
+    let j;try{j=JSON.parse($('ptext').value.trim().replace(/^```(json)?|```$/g,''))}catch(x){return fail('Dit is geen geldige recepttekst. Kopieer het hele blok van Claude, van de eerste { tot de laatste }.')}
+    const list=(Array.isArray(j)?j:Array.isArray(j?.recepten)?j.recepten:[j]).filter(r=>r&&typeof r==='object'&&r.title);
+    if(!list.length)return fail('Er staat geen recept in deze tekst.');
+    const now=Date.now();
+    list.forEach((r,i)=>{if(typeof r.id!=='string'||!/^[a-z0-9]+$/.test(r.id))r.id=uid('r');if(!r.created)r.created=now+i;if(!r.updated)r.updated=r.created;
+      if(!CATS.includes(r.category))r.category=catOf(r);if(!Array.isArray(r.ingredients))r.ingredients=[];r.servings=Math.max(1,parseInt(r.servings)||2)});
+    const b=$('padd');b.disabled=true;b.textContent='Toevoegen…';
+    try{await importList(list)}catch(x){b.disabled=false;b.textContent='Toevoegen';fail(dbErr(x))}
+  };
 }
 
 /* ---------- app updates ---------- */
