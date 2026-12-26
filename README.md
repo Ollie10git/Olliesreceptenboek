@@ -10,3 +10,7 @@ Bestanden:
 - `index.html` – de app
 - `vendor/supabase.js` – Supabase JavaScript-client (v2.120.1)
 - `manifest.webmanifest`, `icons/` – voor "Zet op beginscherm"
+
+## Nieuwe versie uitrollen
+Verhoog bij elke wijziging `APP_VERSION` in `index.html` én `version` in `version.json` (zelfde waarde).
+De app ziet dan dat er een nieuwe versie is en toont de melding "Nieuwe versie beschikbaar".

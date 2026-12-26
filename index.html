@@ -184,6 +184,9 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 .login input{width:100%;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:18px}
 .notice.err{color:var(--tom)}
 .notice{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:12px;color:var(--muted);font-size:14px}
+.upd{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:var(--aub);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(42,20,32,.3);max-width:520px;margin:0 auto}
+.upd span{flex:1;font-weight:600}
+.upd .btn{height:40px;background:var(--saf);color:#2a1420}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;background:var(--aub);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:50;max-width:90vw;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .modal{position:fixed;inset:0;background:rgba(20,8,14,.55);display:grid;place-items:center;z-index:60;padding:20px}
@@ -209,6 +212,7 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 <script>
 {
 /* ---------- Supabase ---------- */
+const APP_VERSION='3';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -800,7 +804,9 @@ function renderLogin(){
     <button class="btn" type="submit" ${L.busy?'disabled':''}>${L.busy?'Inloggen…':'Inloggen'}</button>
     ${L.msg?`<p class="notice ${L.err?'err':''}">${esc(L.msg)}</p>`:''}
     <p class="fine">Iedereen kan de recepten bekijken. Inloggen is alleen nodig om recepten toe te voegen of te wijzigen.</p>
+    <button class="btn ghost" type="button" id="upd">App bijwerken</button>
   </form></div>`;
+  $('upd').onclick=hardReload;
   $('lf').onsubmit=async e=>{e.preventDefault();if(L.busy||!sb)return;
     const em=$('lemail').value.trim(),pw=$('lpw').value;
     if(!em||!pw){L.email=em;L.msg='Vul je e-mailadres en wachtwoord in.';L.err=true;return renderLogin()}
@@ -828,8 +834,11 @@ function renderAccount(){
     ${S.canEdit?`<button class="btn" id="imp">Recepten uit je schema importeren</button>
     <button class="btn sec" id="backup">Back-up downloaden</button>
     <span class="btn sec file">Back-up terugzetten<input type="file" id="restore" accept="application/json,.json" aria-label="Back-up kiezen"></span>`:''}
+    <button class="btn sec" id="upd">App bijwerken</button>
     <button class="btn ghost" id="logout">Uitloggen</button>
+    <p class="fine">Versie ${APP_VERSION}</p>
   </div></div>`;
+  $('upd').onclick=hardReload;
   $('logout').onclick=async()=>{await sb.auth.signOut();toast('Je bent uitgelogd');go('')};
   if($('imp'))$('imp').onclick=async()=>{
     const b=$('imp');b.disabled=true;b.textContent='Importeren…';
@@ -853,6 +862,24 @@ async function importList(list){
   todo.forEach(r=>S.recipes.set(r.id,r));cacheSave();
   toast(`${todo.length} ${todo.length===1?'recept':'recepten'} toegevoegd`);go('');
 }
+
+/* ---------- app updates ---------- */
+async function hardReload(){
+  toast('Nieuwste versie ophalen…');
+  try{await Promise.all(['./','index.html','manifest.webmanifest','vendor/supabase.js','data/startrecepten.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}catch(e){}
+  location.replace(location.pathname+'?v='+Date.now()+location.hash);
+}
+let updShown=false;
+async function checkUpdate(){
+  if(updShown)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(String(j.version)!==APP_VERSION){updShown=true;const d=document.createElement('div');d.className='upd';d.setAttribute('role','status');
+      d.innerHTML='<span>Nieuwe versie beschikbaar</span><button class="btn" type="button">Bijwerken</button>';
+      d.querySelector('button').onclick=hardReload;document.body.appendChild(d)}}catch(e){}
+}
+if(/[?&]v=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 
 /* ---------- keep a half-typed recipe if the app reloads ---------- */
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
