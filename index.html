@@ -117,8 +117,12 @@ display:flex;align-items:center;gap:6px;min-height:52px}
 ul.ing{list-style:none;margin:0;padding:0}
 .opth{font-size:20px;margin:18px 0 2px}
 ul.ing.opt input:checked ~ .tx{text-decoration:none;color:var(--ink);font-weight:600}
-.oc{border:1.5px dashed var(--line);background:var(--bg);border-radius:14px;padding:3px 10px;font-size:13px;margin:4px 4px 0 0;min-height:30px}
-.oc[aria-pressed=true]{border-style:solid;border-color:var(--tom);color:var(--tom);font-weight:600}
+.oc{display:inline-flex;align-items:center;justify-content:flex-start;width:auto;max-width:100%;white-space:nowrap;gap:7px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:5px 10px 5px 6px;font-size:14px;margin:6px 4px 0 0;min-height:36px;color:var(--ink)}
+.oc i{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:#fff}
+.oc[aria-pressed=true]{border-color:var(--tom);font-weight:600}.oc[aria-pressed=true] i{background:var(--tom);border-color:var(--tom);color:#fff}
+.ocs{margin-top:4px}.ocs small{display:block;color:var(--muted);font-size:12px}
+.pko em{margin-left:2px;font-style:normal;color:var(--muted);font-size:12px;font-weight:400}
+.pkr.pko{padding-left:34px;background:var(--bg)}
 ul.ing li{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px}
 ul.ing li label{flex:1}
 .ah{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:10px;color:#00a0e2;font-weight:700;font-size:13px;text-decoration:none}
@@ -251,7 +255,7 @@ ul.pl li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='10';
+const APP_VERSION='11';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -906,14 +910,18 @@ function renderAccount(){
 async function importList(list){
   const ok=list.filter(r=>r&&typeof r.id==='string'&&/^[a-z0-9]+$/.test(r.id)&&r.title);
   // new recipes, plus newer versions of recipes the user has not edited since they were imported
-  const add=ok.filter(r=>!S.recipes.has(r.id));
+  const add=ok.filter(r=>!S.recipes.has(r.id));const fixed=()=>todo.length-add.length-upd.length;
   const upd=ok.filter(r=>{const e=S.recipes.get(r.id);return e&&r._prev&&e.updated===r._prev});
   const todo=[...add,...upd].map(r=>{const {_prev,...x}=r;return x});
+  for(const r of ok){const e=S.recipes.get(r.id);if(!e||todo.some(t=>t.id===r.id))continue;
+    const on=new Set((r.ingredients||[]).filter(i=>i.opt).map(i=>String(i.name).toLowerCase()));if(!on.size)continue;
+    let ch=false;const ing=ingOf(e).map(i=>{if(!i.opt&&on.has(String(i.name).toLowerCase())){ch=true;return{...i,opt:true}}return i});
+    if(ch)todo.push({...e,ingredients:ing});}
   if(!todo.length){toast('Alles is al up-to-date');return}
   const {error}=await sb.from('recipes').upsert(todo.map(r=>({id:r.id,data:body(r),updated_at:new Date().toISOString()})));
   if(error)throw error;
   todo.forEach(r=>S.recipes.set(r.id,r));cacheSave();
-  const m=[add.length?`${add.length} ${add.length===1?'recept':'recepten'} toegevoegd`:'',upd.length?`${upd.length} bijgewerkt`:''].filter(Boolean).join(', ');
+  const m=[add.length?`${add.length} ${add.length===1?'recept':'recepten'} toegevoegd`:'',upd.length?`${upd.length} bijgewerkt`:'',fixed()?`${fixed()} met optionele ingrediënten hersteld`:''].filter(Boolean).join(', ');
   toast(m);go(todo.length===1?'r-'+todo[0].id:'');
 }
 
@@ -1005,7 +1013,7 @@ function dayCard(d,today){
   return `<section class="day${id===today?' today':''}" data-d="${id}" aria-label="${esc(dayLabel(d))}">
     <div class="day-h"><h2>${esc(dayLabel(d))}${id===today?' <span class="tg">vandaag</span>':''}</h2>${t.n?`<div class="dk"><b>${r0(t.k)}</b> kcal</div>`:''}</div>
     ${rows.length?`<ul class="pl">${rows.map(x=>{const n=num(x.n)||1,os=new Set(x.opt||[]),m=x.r?perPortion(x.r,os):null;return `<li>
-      <div class="pn">${x.r?`<a href="#r-${esc(x.rid)}">${esc(x.r.title)}</a><small>${esc(catOf(x.r))} · ${r0(m.k*n)} kcal · ${r0(m.p*n)} g eiwit</small>${ingOf(x.r).map((g,gi)=>g.opt?`<button type="button" class="oc" data-a="opt" data-i="${x.i}" data-o="${gi}" aria-pressed="${os.has(gi)}">${os.has(gi)?'✓':'+'} ${esc(g.name)}</button>`:'').join('')}`:'<span class="fine">Recept verwijderd</span>'}</div>
+      <div class="pn">${x.r?`<a href="#r-${esc(x.rid)}">${esc(x.r.title)}</a><small>${esc(catOf(x.r))} · ${r0(m.k*n)} kcal · ${r0(m.p*n)} g eiwit</small>${ingOf(x.r).some(g=>g.opt)?`<div class="ocs"><small>Optioneel:</small>${ingOf(x.r).map((g,gi)=>g.opt?`<button type="button" class="oc" data-a="opt" data-i="${x.i}" data-o="${gi}" aria-pressed="${os.has(gi)}"><i>${os.has(gi)?'✓':''}</i>${esc(g.name)}</button>`:'').join('')}</div>`:''}`:'<span class="fine">Recept verwijderd</span>'}</div>
       <div class="pst"><button type="button" data-a="dec" data-i="${x.i}" aria-label="Minder porties">−</button><span>${fmtQty(n,'stuk')}×</span><button type="button" data-a="inc" data-i="${x.i}" aria-label="Meer porties">+</button></div>
       <button type="button" class="x" data-a="rm" data-i="${x.i}" aria-label="Weghalen">×</button></li>`}).join('')}</ul>
       <div class="split" title="Verdeling van de energie">${[['c','--mc'],['f','--mf'],['p','--mp']].map(([k,v])=>`<i style="width:${(ek[k]/es*100).toFixed(1)}%;background:var(${v})"></i>`).join('')}</div>
@@ -1016,7 +1024,7 @@ function dayCard(d,today){
 }
 function pickRecipes(id){
   const list=[...S.recipes.values()].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||String(a.title).localeCompare(String(b.title),'nl'));
-  const sel=new Set(),m=document.createElement('div');m.className='modal';
+  const sel=new Set(),opts={},m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="box big" role="dialog" aria-modal="true" aria-labelledby="pkt"><h2 id="pkt">${esc(dayLabel(parseDay(id)))}</h2>
     <p class="fine" style="margin:0">Vink de gerechten aan die je deze dag eet. Waarden zijn per portie (1 persoon).</p>
     <input id="pkq" type="search" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off">
@@ -1025,11 +1033,15 @@ function pickRecipes(id){
   const label=()=>{m.querySelector('#pkok').textContent=sel.size?`Toevoegen (${sel.size})`:'Toevoegen'};
   const draw=()=>{const q=m.querySelector('#pkq').value.trim().toLowerCase();let last='';
     m.querySelector('#pkl').innerHTML=list.filter(r=>!q||String(r.title).toLowerCase().includes(q)).map(r=>{const c=catOf(r),h=c!==last?`<h3>${esc(c)}</h3>`:'';last=c;
-      return h+`<label class="pkr"><input type="checkbox" value="${esc(r.id)}" ${sel.has(r.id)?'checked':''}><span>${esc(r.title)}</span><small>${r0(perPortion(r).k)} kcal</small></label>`}).join('')||'<p class="fine">Geen recepten gevonden.</p>'};
-  m.addEventListener('change',e=>{if(e.target.type==='checkbox'){e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);label()}});
+      const os=opts[r.id]||new Set(),og=ingOf(r).map((g,gi)=>g.opt?`<label class="pkr pko"><input type="checkbox" data-r="${esc(r.id)}" data-o="${gi}" ${os.has(gi)?'checked':''}><span>+ ${esc(g.name)} <em>optioneel</em></span><small>+${r0(macro(g).k/baseP(r))} kcal</small></label>`:'').join('');
+      return h+`<label class="pkr"><input type="checkbox" value="${esc(r.id)}" ${sel.has(r.id)?'checked':''}><span>${esc(r.title)}</span><small>${r0(perPortion(r,os).k)} kcal</small></label>${sel.has(r.id)?og:''}`}).join('')||'<p class="fine">Geen recepten gevonden.</p>'};
+  m.addEventListener('change',e=>{const t=e.target;if(t.type!=='checkbox')return;
+    if(t.dataset.r){const os=opts[t.dataset.r]||(opts[t.dataset.r]=new Set()),o=+t.dataset.o;t.checked?os.add(o):os.delete(o)}
+    else{t.checked?sel.add(t.value):sel.delete(t.value);label()}
+    const y=m.querySelector('.pk').scrollTop;draw();m.querySelector('.pk').scrollTop=y});
   m.querySelector('#pkq').addEventListener('input',draw);
   m.onclick=e=>{const a=e.target.dataset?.a;if(e.target===m||a==='no')m.remove();
-    else if(a==='yes'){m.remove();if(sel.size)savePlanDay(id,[...planItems(id),...[...sel].map(rid=>({rid,n:1}))])}};
+    else if(a==='yes'){m.remove();if(sel.size)savePlanDay(id,[...planItems(id),...[...sel].map(rid=>{const os=[...(opts[rid]||[])];return os.length?{rid,n:1,opt:os}:{rid,n:1}})])}};
   document.body.appendChild(m);draw();
 }
 function planRecipe(rid){
