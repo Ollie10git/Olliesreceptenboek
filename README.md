@@ -1,4 +1,4 @@
-# Ollies receptenboek
+# Ollie en omi's receptenboek
 
 Persoonlijk receptenboek met ingrediënten, macro's per persoon (koolhydraten, vetten, eiwitten, kcal), porties omrekenen en een boodschappenlijst.
 
