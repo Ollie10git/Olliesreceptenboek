@@ -115,6 +115,10 @@ display:flex;align-items:center;gap:6px;min-height:52px}
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
 .sec-h h2{font-size:26px}
 ul.ing{list-style:none;margin:0;padding:0}
+.opth{font-size:20px;margin:18px 0 2px}
+ul.ing.opt input:checked ~ .tx{text-decoration:none;color:var(--ink);font-weight:600}
+.oc{border:1.5px dashed var(--line);background:var(--bg);border-radius:14px;padding:3px 10px;font-size:13px;margin:4px 4px 0 0;min-height:30px}
+.oc[aria-pressed=true]{border-style:solid;border-color:var(--tom);color:var(--tom);font-weight:600}
 ul.ing li{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px}
 ul.ing li label{flex:1}
 .ah{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:10px;color:#00a0e2;font-weight:700;font-size:13px;text-decoration:none}
@@ -247,7 +251,7 @@ ul.pl li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='9';
+const APP_VERSION='10';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -380,7 +384,7 @@ const CAT_COL={Ontbijt:'#f4b400',Lunch:'#e98a2b',Avondeten:'#d93a24',Bijgerechte
 const OLD_CAT={Diner:'Avondeten',Soep:'Avondeten',Bijgerecht:'Bijgerechten',Salade:'Lunch',Dessert:'Snack',Gebak:'Snack',Drinken:'Snack',Overig:'Avondeten'};
 const catOf=r=>CATS.includes(r?.category)?r.category:(OLD_CAT[r?.category]||'Avondeten');
 const S={recipes:new Map(),shop:new Map(),loaded:false,stale:false,err:'',q:'',cat:'',sort:'recent',favOnly:false,
-  pers:{},checked:{},done:{},plan:new Map(),weekStart:null,planMissing:false,draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
+  pers:{},checked:{},done:{},optOn:{},plan:new Map(),weekStart:null,planMissing:false,draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
 const $=id=>document.getElementById(id);
 const view=$('view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -414,9 +418,10 @@ function macro(i,f=1){
   const c=g*num(i.c)/100*f,fa=g*num(i.f)/100*f,p=g*num(i.p)/100*f;
   return{c,f:fa,p,k:4*c+9*fa+4*p,miss:!(num(i.c)||num(i.f)||num(i.p))&&i.unit!=='snuf'&&g>0}
 }
-function totals(ings,f=1){
+const optIn=(i,n,on)=>!i.opt||on===true||(on instanceof Set&&on.has(n));
+function totals(ings,f=1,on){
   const t={c:0,f:0,p:0,k:0,miss:0};
-  for(const i of ings){const m=macro(i,f);t.c+=m.c;t.f+=m.f;t.p+=m.p;t.k+=m.k;if(m.miss)t.miss++}
+  for(const [n,i] of ings.entries()){if(!optIn(i,n,on))continue;const m=macro(i,f);t.c+=m.c;t.f+=m.f;t.p+=m.p;t.k+=m.k;if(m.miss)t.miss++}
   return t;
 }
 function ingOf(r){
@@ -545,7 +550,7 @@ function renderDetail(id){
   const base=baseP(r),pp=S.pers[id]||base,f=pp/base;
   const ings=ingOf(r),st=String(r.steps||'').split('\n').map(s=>s.trim()).filter(Boolean);
   const chk=S.checked[id]||(S.checked[id]=new Set()),dn=S.done[id]||(S.done[id]=new Set());
-  const T=totals(ings,f),P={c:T.c/pp,f:T.f/pp,p:T.p/pp,k:T.k/pp};
+  const on=S.optOn[id]||(S.optOn[id]=new Set()),T=totals(ings,f,on),P={c:T.c/pp,f:T.f/pp,p:T.p/pp,k:T.k/pp};
   const ek={c:P.c*4,f:P.f*9,p:P.p*4},es=ek.c+ek.f+ek.p||1;
   const src=/^https:\/\//i.test(r.source||'')?`<p class="src">Bron: <a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source.replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a></p>`:(r.source?`<p class="src">Bron: ${esc(r.source)}</p>`:'');
   view.innerHTML=`<div class="wrap">
@@ -574,7 +579,8 @@ function renderDetail(id){
     <div class="cols">
       <section>
         <div class="sec-h"><h2>Ingrediënten</h2>${ings.length&&S.canEdit?`<button class="btn sec" id="toshop">${ICON.cart} Op lijst</button>`:''}</div>
-        ${ings.length?`<ul class="ing">${ings.map((i,n)=>{const m=macro(i,f);return `<li><label><input type="checkbox" data-i="${n}" ${chk.has(n)?'checked':''}><span class="tx">${esc(ingText(i,f))}</span><span class="k">${m.miss?'<span class="warn">geen macro’s</span>':(m.k?`${r0(m.k)} kcal<small>${r0(m.c)}k · ${r0(m.f)}v · ${r0(m.p)}e</small>`:'')}</span></label>${ahLink(i.name)}</li>`}).join('')}</ul>`:'<p class="notice">Nog geen ingrediënten.</p>'}
+        ${ings.length?`<ul class="ing">${ings.map((i,n)=>{if(i.opt)return '';const m=macro(i,f);return `<li><label><input type="checkbox" data-i="${n}" ${chk.has(n)?'checked':''}><span class="tx">${esc(ingText(i,f))}</span><span class="k">${m.miss?'<span class="warn">geen macro’s</span>':(m.k?`${r0(m.k)} kcal<small>${r0(m.c)}k · ${r0(m.f)}v · ${r0(m.p)}e</small>`:'')}</span></label>${ahLink(i.name)}</li>`}).join('')}</ul>`:'<p class="notice">Nog geen ingrediënten.</p>'}
+        ${ings.some(i=>i.opt)?`<h3 class="opth">Optioneel</h3><p class="fine" style="margin:0 0 4px">Vink aan wat je erbij neemt; dan telt het mee in de voedingswaarden.</p><ul class="ing opt">${ings.map((i,n)=>{if(!i.opt)return '';const m=macro(i,f);return `<li><label><input type="checkbox" data-o="${n}" ${on.has(n)?'checked':''}><span class="tx">${esc(ingText(i,f))}</span><span class="k">${m.k?`+${r0(m.k)} kcal<small>${r0(m.c)}k · ${r0(m.f)}v · ${r0(m.p)}e</small>`:''}</span></label>${ahLink(i.name)}</li>`}).join('')}</ul>`:''}
         <p class="fine">k = koolhydraten, v = vet, e = eiwit, in grammen voor ${pp} ${pp===1?'persoon':'personen'}. Waarden uit de ingebouwde lijst zijn richtwaarden op basis van Nederlandse voedingstabellen; met AH zoek je het product op ah.nl en vind je de exacte waarden van de verpakking.</p>
       </section>
       <section>
@@ -588,11 +594,12 @@ function renderDetail(id){
   </div>`;
   const setP=v=>{S.pers[id]=Math.max(1,Math.min(50,v));snap();renderDetail(id)};
   $('minus').onclick=()=>setP(pp-1);$('plus').onclick=()=>setP(pp+1);
-  view.querySelectorAll('ul.ing input').forEach(c=>c.onchange=()=>{const n=+c.dataset.i;c.checked?chk.add(n):chk.delete(n)});
+  view.querySelectorAll('ul.ing:not(.opt) input').forEach(c=>c.onchange=()=>{const n=+c.dataset.i;c.checked?chk.add(n):chk.delete(n)});
   view.querySelectorAll('ol.steps li').forEach(li=>{const t=()=>{const n=+li.dataset.i;dn.has(n)?dn.delete(n):dn.add(n);li.classList.toggle('done');li.setAttribute('aria-pressed',dn.has(n))};li.onclick=t;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
   if(S.canEdit){view.querySelectorAll('.stars button').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;patch(id,{rating:r.rating===s?0:s})});
   $('favb').onclick=()=>patch(id,{fav:!r.fav});}
-  if($('toshop'))$('toshop').onclick=()=>addToShop(r,ings.map(i=>({t:ingText(i,f),q:i.name})));
+  if($('toshop'))$('toshop').onclick=()=>addToShop(r,ings.filter((i,n)=>optIn(i,n,on)).map(i=>({t:ingText(i,f),q:i.name})));
+  view.querySelectorAll('ul.ing.opt input').forEach(c=>c.onchange=()=>{const n=+c.dataset.o;c.checked?on.add(n):on.delete(n);renderDetail(id)});
   if($('planb'))$('planb').onclick=()=>planRecipe(id);
   if($('del'))$('del').onclick=()=>confirmBox('Recept verwijderen?',`“${r.title||'Zonder titel'}” wordt definitief verwijderd.`,'Verwijderen',()=>removeRecipe(id));
 }
@@ -608,7 +615,7 @@ function renderEdit(id){
   const key=id||'nieuw';
   if(!S.draft||S.draft.key!==key){
     S.draft=r?{key,title:r.title||'',category:catOf(r),tags:(r.tags||[]).join(', '),servings:baseP(r),time:r.time||'',
-      ing:ingOf(r).map(i=>({k:uid('i'),name:i.name||'',qty:i.qty??'',unit:i.unit||'g',c:i.c??'',f:i.f??'',p:i.p??'',st:i.st||'',el:i.el||''})),
+      ing:ingOf(r).map(i=>({k:uid('i'),name:i.name||'',qty:i.qty??'',unit:i.unit||'g',c:i.c??'',f:i.f??'',p:i.p??'',st:i.st||'',el:i.el||'',opt:!!i.opt})),
       steps:r.steps||'',notes:r.notes||'',source:r.source||''}:{key,...blank()};
     if(!S.draft.ing.length)S.draft.ing.push(newIng());
     S.pendingPhoto=null;S.removePhoto=false;
@@ -651,7 +658,7 @@ function renderEdit(id){
   box.addEventListener('input',e=>{
     const el=e.target,row=el.closest('.ir');if(!row||!el.dataset.f)return;
     const it=d.ing.find(x=>x.k===row.dataset.k);if(!it)return;
-    it[el.dataset.f]=el.value;
+    it[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;
     if(el.dataset.f==='name'){const m=lookup(el.value);if(m){Object.assign(it,{c:m.c,f:m.f,p:m.p,st:m.st||'',el:m.el||''});
       if(m.st&&!it.qtyTouched&&it.unit==='g'&&!it.qty)it.unit='stuk';fillMx(row,it)}}
     if(el.dataset.f==='name'){const a=row.querySelector('.ahlink');if(a)a.href=ahUrl(el.value)}
@@ -686,6 +693,7 @@ function ingRow(it){
         <label>Koolhydraten<input data-f="c" inputmode="decimal" value="${esc(it.c)}" placeholder="g per 100 g"></label>
         <label>Vetten<input data-f="f" inputmode="decimal" value="${esc(it.f)}" placeholder="g per 100 g"></label>
         <label>Eiwitten<input data-f="p" inputmode="decimal" value="${esc(it.p)}" placeholder="g per 100 g"></label>
+        <label class="optl" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:15px"><input type="checkbox" data-f="opt" ${it.opt?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--tom)"> Optioneel (extra vinkje, telt alleen mee als je het aanvinkt)</label>
         <label class="stl" ${it.unit==='stuk'?'':'hidden'}>Gram per stuk<input data-f="st" inputmode="decimal" value="${esc(it.st)}" placeholder="bijv. 150"></label>
       </div>
       <p class="fine" style="margin:6px 0 0"><a class="ahlink" href="${esc(ahUrl(it.name))}" target="_blank" rel="noopener" style="color:#00a0e2;font-weight:700">Zoek op ah.nl</a> voor de voedingswaarden van het product. Waarden per 100 g (of ml). kcal wordt berekend: 4 per gram koolhydraat en eiwit, 9 per gram vet.</p>
@@ -701,11 +709,11 @@ function rowSum(row,it){
   if(!it.name.trim()){s.innerHTML='Macro’s';return}
   if(it.unit==='stuk'&&!num(it.st)){s.innerHTML='<span class="warn">Vul in hoeveel gram één stuk weegt</span>';return}
   if(!has&&it.unit!=='snuf'){s.innerHTML='<span class="warn">Niet in de lijst: vul macro’s in</span>';row.querySelector('details').open=true;return}
-  s.innerHTML=`<b>${r0(m.k)} kcal</b> · ${r1(m.c)} g koolh. · ${r1(m.f)} g vet · ${r1(m.p)} g eiwit`;
+  s.innerHTML=`${it.opt?'<b>Optioneel</b> · ':''}<b>${r0(m.k)} kcal</b> · ${r1(m.c)} g koolh. · ${r1(m.f)} g vet · ${r1(m.p)} g eiwit`;
 }
 function drawTot(){
   const d=S.draft,t=totals(d.ing.filter(i=>i.name.trim())),n=Math.max(1,parseInt(d.servings)||2);
-  $('tot').innerHTML=`Per persoon: ${r0(t.k/n)} kcal · ${r1(t.c/n)} g koolh. · ${r1(t.f/n)} g vet · ${r1(t.p/n)} g eiwit<small>Totaal recept (${n} pers.): ${r0(t.k)} kcal${t.miss?` · ${t.miss} zonder macro’s`:''}</small>`;
+  $('tot').innerHTML=`Per persoon: ${r0(t.k/n)} kcal · ${r1(t.c/n)} g koolh. · ${r1(t.f/n)} g vet · ${r1(t.p/n)} g eiwit<small>Totaal recept (${n} pers.): ${r0(t.k)} kcal${t.miss?` · ${t.miss} zonder macro’s`:''}${d.ing.some(i=>i.opt&&i.name.trim())?' · zonder optionele ingrediënten':''}</small>`;
 }
 
 /* ---------- shopping ---------- */
@@ -770,7 +778,7 @@ async function saveRecipe(id){
   try{
     let photoId=S.removePhoto?'':(old?.photo||'');
     if(S.pendingPhoto){photoId=await uploadPhoto(S.pendingPhoto.blob)}
-    const ing=d.ing.filter(i=>i.name.trim()).map(i=>{const o={name:i.name.trim(),qty:num(i.qty),unit:i.unit,c:num(i.c),f:num(i.f),p:num(i.p)};
+    const ing=d.ing.filter(i=>i.name.trim()).map(i=>{const o={name:i.name.trim(),qty:num(i.qty),unit:i.unit,c:num(i.c),f:num(i.f),p:num(i.p)};if(i.opt)o.opt=true;
       if(num(i.st))o.st=num(i.st);if(num(i.el))o.el=num(i.el);return o});
     const rec={title:d.title.trim(),category:CATS.includes(d.category)?d.category:'Avondeten',servings:Math.max(1,parseInt(d.servings)||2),time:Math.max(0,parseInt(d.time)||0),
       ingredients:ing,steps:String(d.steps||'').trim(),notes:String(d.notes||'').trim(),source:String(d.source||'').trim(),
@@ -942,9 +950,9 @@ const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.se
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const dayLabel=d=>`${DAYN[(d.getDay()+6)%7]} ${d.getDate()} ${MON[d.getMonth()]}`;
 function isoWeek(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+3-(x.getUTCDay()+6)%7);const y=new Date(Date.UTC(x.getUTCFullYear(),0,4));return 1+Math.round(((x-y)/864e5-3+(y.getUTCDay()+6)%7)/7)}
-function perPortion(r){const t=totals(ingOf(r)),b=baseP(r);return{c:t.c/b,f:t.f/b,p:t.p/b,k:t.k/b}}
+function perPortion(r,on){const t=totals(ingOf(r),1,on),b=baseP(r);return{c:t.c/b,f:t.f/b,p:t.p/b,k:t.k/b}}
 const planItems=id=>(S.plan.get(id)?.items||[]);
-function dayTotals(id){const t={c:0,f:0,p:0,k:0,n:0};for(const it of planItems(id)){const r=S.recipes.get(it.rid);if(!r)continue;const m=perPortion(r),n=num(it.n)||1;t.c+=m.c*n;t.f+=m.f*n;t.p+=m.p*n;t.k+=m.k*n;t.n++}return t}
+function dayTotals(id){const t={c:0,f:0,p:0,k:0,n:0};for(const it of planItems(id)){const r=S.recipes.get(it.rid);if(!r)continue;const m=perPortion(r,new Set(it.opt||[])),n=num(it.n)||1;t.c+=m.c*n;t.f+=m.f*n;t.p+=m.p*n;t.k+=m.k*n;t.n++}return t}
 const planErr=e=>S.planMissing||/does not exist|schema cache|42P01|PGRST205/i.test(String(e?.message||'')+String(e?.code||''))?'Het weekschema is nog niet ingesteld in Supabase.':dbErr(e);
 async function savePlanDay(id,items){
   const old=S.plan.get(id);
@@ -983,6 +991,7 @@ function renderWeek(){
     if(b.dataset.a==='add')return pickRecipes(id);
     if(!items[i])return;
     if(b.dataset.a==='rm')items.splice(i,1);
+    else if(b.dataset.a==='opt'){const o=+b.dataset.o,cur=new Set(items[i].opt||[]);cur.has(o)?cur.delete(o):cur.add(o);items[i]={...items[i],opt:[...cur]}}
     else if(b.dataset.a==='inc')items[i]={...items[i],n:Math.min(10,(num(items[i].n)||1)+0.5)};
     else if(b.dataset.a==='dec'){const n=(num(items[i].n)||1)-0.5;if(n<0.5)return;items[i]={...items[i],n}}
     savePlanDay(id,items);
@@ -995,8 +1004,8 @@ function dayCard(d,today){
   const ek={c:t.c*4,f:t.f*9,p:t.p*4},es=ek.c+ek.f+ek.p||1;
   return `<section class="day${id===today?' today':''}" data-d="${id}" aria-label="${esc(dayLabel(d))}">
     <div class="day-h"><h2>${esc(dayLabel(d))}${id===today?' <span class="tg">vandaag</span>':''}</h2>${t.n?`<div class="dk"><b>${r0(t.k)}</b> kcal</div>`:''}</div>
-    ${rows.length?`<ul class="pl">${rows.map(x=>{const n=num(x.n)||1,m=x.r?perPortion(x.r):null;return `<li>
-      <div class="pn">${x.r?`<a href="#r-${esc(x.rid)}">${esc(x.r.title)}</a><small>${esc(catOf(x.r))} · ${r0(m.k*n)} kcal · ${r0(m.p*n)} g eiwit</small>`:'<span class="fine">Recept verwijderd</span>'}</div>
+    ${rows.length?`<ul class="pl">${rows.map(x=>{const n=num(x.n)||1,os=new Set(x.opt||[]),m=x.r?perPortion(x.r,os):null;return `<li>
+      <div class="pn">${x.r?`<a href="#r-${esc(x.rid)}">${esc(x.r.title)}</a><small>${esc(catOf(x.r))} · ${r0(m.k*n)} kcal · ${r0(m.p*n)} g eiwit</small>${ingOf(x.r).map((g,gi)=>g.opt?`<button type="button" class="oc" data-a="opt" data-i="${x.i}" data-o="${gi}" aria-pressed="${os.has(gi)}">${os.has(gi)?'✓':'+'} ${esc(g.name)}</button>`:'').join('')}`:'<span class="fine">Recept verwijderd</span>'}</div>
       <div class="pst"><button type="button" data-a="dec" data-i="${x.i}" aria-label="Minder porties">−</button><span>${fmtQty(n,'stuk')}×</span><button type="button" data-a="inc" data-i="${x.i}" aria-label="Meer porties">+</button></div>
       <button type="button" class="x" data-a="rm" data-i="${x.i}" aria-label="Weghalen">×</button></li>`}).join('')}</ul>
       <div class="split" title="Verdeling van de energie">${[['c','--mc'],['f','--mf'],['p','--mp']].map(([k,v])=>`<i style="width:${(ek[k]/es*100).toFixed(1)}%;background:var(${v})"></i>`).join('')}</div>
@@ -1041,8 +1050,8 @@ function planRecipe(rid){
 }
 function weekShop(){
   const ws=S.weekStart,acc=new Map();
-  for(let i=0;i<7;i++)for(const it of planItems(dayId(addDays(ws,i)))){const r=S.recipes.get(it.rid);if(!r)continue;const f=(num(it.n)||1)/baseP(r);
-    for(const g of ingOf(r)){if(!g.name)continue;const k=String(g.name).trim().toLowerCase()+'|'+g.unit,e=acc.get(k);
+  for(let i=0;i<7;i++)for(const it of planItems(dayId(addDays(ws,i)))){const r=S.recipes.get(it.rid);if(!r)continue;const f=(num(it.n)||1)/baseP(r),os=new Set(it.opt||[]);
+    for(const [gi,g] of ingOf(r).entries()){if(!g.name||(g.opt&&!os.has(gi)))continue;const k=String(g.name).trim().toLowerCase()+'|'+g.unit,e=acc.get(k);
       if(e)e.qty+=num(g.qty)*f;else acc.set(k,{...g,qty:num(g.qty)*f})}}
   const list=[...acc.values()];
   if(!list.length)return toast('Er staat nog niets in deze week');

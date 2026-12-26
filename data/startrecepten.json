@@ -934,5 +934,51 @@
   "rating": 0,
   "created": 1798399984000,
   "updated": 1798400500000
+ },
+ {
+  "id": "rgriekseyoghurtgranola",
+  "title": "Griekse yoghurt met granola",
+  "category": "Ontbijt",
+  "servings": 2,
+  "time": 2,
+  "tags": [
+   "high protein",
+   "snel"
+  ],
+  "ingredients": [
+   {
+    "name": "Campina High Protein Greek Yoghurt 1,5%",
+    "qty": 600,
+    "unit": "g",
+    "c": 4,
+    "f": 1.5,
+    "p": 10
+   },
+   {
+    "name": "PLUS granola noten en zaden",
+    "qty": 80,
+    "unit": "g",
+    "c": 56.1,
+    "f": 16.8,
+    "p": 13.2
+   },
+   {
+    "name": "blauwe bessen",
+    "qty": 60,
+    "unit": "g",
+    "c": 11,
+    "f": 0.3,
+    "p": 0.7,
+    "opt": true
+   }
+  ],
+  "steps": "Schep de yoghurt in een kom.\nStrooi de granola erover.\nNeem je de blauwe bessen erbij, doe die er als laatste op.",
+  "notes": "Per persoon: 300 g yoghurt en 40 g granola, met optioneel 30 g blauwe bessen. Yoghurt volgens ah.nl (per 100 g: 4 g koolh., 1,5 g vet, 10 g eiwit). Granola: vet volgens plus.nl (16,8 g), koolhydraten en eiwit volgens FatSecret (56,1 g en 13,2 g per 100 g).",
+  "source": "Eigen recept",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798401000000,
+  "updated": 1798401000000
  }
 ]
