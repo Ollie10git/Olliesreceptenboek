@@ -1,0 +1,937 @@
+[
+ {
+  "id": "sontbijthartig",
+  "title": "Zuurdesem met ei",
+  "category": "Ontbijt",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "hartig"
+  ],
+  "ingredients": [
+   {
+    "name": "zuurdesembrood (snee)",
+    "qty": 2,
+    "unit": "stuk",
+    "c": 47,
+    "f": 1.5,
+    "p": 9,
+    "st": 50
+   },
+   {
+    "name": "ei",
+    "qty": 4,
+    "unit": "stuk",
+    "c": 0.7,
+    "f": 9.5,
+    "p": 12.5,
+    "st": 55
+   },
+   {
+    "name": "eiwit (vloeibaar)",
+    "qty": 160,
+    "unit": "g",
+    "c": 0.7,
+    "f": 0.2,
+    "p": 11
+   },
+   {
+    "name": "kwark 1,5% vet",
+    "qty": 200,
+    "unit": "g",
+    "c": 3.3,
+    "f": 1.5,
+    "p": 10
+   },
+   {
+    "name": "blauwe bessen",
+    "qty": 100,
+    "unit": "g",
+    "c": 11,
+    "f": 0.3,
+    "p": 0.7
+   }
+  ],
+  "steps": "Klop de eieren los met het eiwit en bak er een omelet of roerei van.\nRooster het zuurdesembrood en leg het ei erop.\nSchep de kwark in een kommetje met de blauwe bessen erover.",
+  "notes": "Volgens schema per persoon: 400 kcal, 34 g eiwit. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798400000000,
+  "updated": 1798400000000
+ },
+ {
+  "id": "sontbijtzoet",
+  "title": "Havermout met kwark",
+  "category": "Ontbijt",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "zoet"
+  ],
+  "ingredients": [
+   {
+    "name": "havermout",
+    "qty": 60,
+    "unit": "g",
+    "c": 60,
+    "f": 7,
+    "p": 13.5
+   },
+   {
+    "name": "kwark 1,5% vet",
+    "qty": 300,
+    "unit": "g",
+    "c": 3.3,
+    "f": 1.5,
+    "p": 10
+   },
+   {
+    "name": "blauwe bessen",
+    "qty": 200,
+    "unit": "g",
+    "c": 11,
+    "f": 0.3,
+    "p": 0.7
+   },
+   {
+    "name": "proteïnepoeder",
+    "qty": 40,
+    "unit": "g",
+    "c": 8,
+    "f": 6,
+    "p": 78
+   },
+   {
+    "name": "walnoten",
+    "qty": 20,
+    "unit": "g",
+    "c": 7,
+    "f": 65,
+    "p": 15
+   }
+  ],
+  "steps": "Kook de havermout kort met een scheutje water, of laat hem een nacht weken.\nRoer het proteïnepoeder door de kwark.\nSchep de kwark op de havermout en maak af met blauwe bessen en gehakte walnoten.",
+  "notes": "Volgens schema per persoon: 405 kcal, 35 g eiwit.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399999000,
+  "updated": 1798399999000
+ },
+ {
+  "id": "slunchzuurdesemkip",
+  "title": "Zuurdesem met kip en cottage cheese",
+  "category": "Lunch",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "zuurdesembrood (snee)",
+    "qty": 3.0,
+    "unit": "stuk",
+    "c": 47,
+    "f": 1.5,
+    "p": 9,
+    "st": 50
+   },
+   {
+    "name": "kipfilet",
+    "qty": 100,
+    "unit": "g",
+    "c": 0,
+    "f": 2,
+    "p": 23
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 200,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   },
+   {
+    "name": "salade (sla, komkommer, tomaat)",
+    "qty": 250,
+    "unit": "g",
+    "c": 3,
+    "f": 0.3,
+    "p": 1.5
+   },
+   {
+    "name": "olijfolie",
+    "qty": 2,
+    "unit": "tl",
+    "c": 0,
+    "f": 100,
+    "p": 0,
+    "el": 15
+   }
+  ],
+  "steps": "Beleg het zuurdesembrood met cottage cheese en kipfilet.\nMaak de salade aan met de olijfolie en serveer erbij.",
+  "notes": "Volgens schema per persoon: 400 kcal, 30 g eiwit. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g). Kipfilet: gebakken of als vleeswaren.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399998000,
+  "updated": 1798399998000
+ },
+ {
+  "id": "slunchcrackerskip",
+  "title": "Crackers met kip en cottage cheese",
+  "category": "Lunch",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "crackers (dun)",
+    "qty": 8,
+    "unit": "stuk",
+    "c": 68,
+    "f": 6,
+    "p": 11,
+    "st": 8
+   },
+   {
+    "name": "kipfilet",
+    "qty": 100,
+    "unit": "g",
+    "c": 0,
+    "f": 2,
+    "p": 23
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 200,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   },
+   {
+    "name": "pindakaas",
+    "qty": 20,
+    "unit": "g",
+    "c": 13,
+    "f": 50,
+    "p": 25,
+    "el": 16
+   },
+   {
+    "name": "snackgroente",
+    "qty": 400,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.2,
+    "p": 1.2
+   }
+  ],
+  "steps": "Besmeer de crackers met cottage cheese of pindakaas en beleg met kipfilet.\nEet de snackgroente erbij.",
+  "notes": "Volgens schema per persoon: 380 kcal, 31 g eiwit. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399997000,
+  "updated": 1798399997000
+ },
+ {
+  "id": "slunchfalafelbowl",
+  "title": "Falafelbowl met groente en cottage cheese",
+  "category": "Lunch",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "bowl"
+  ],
+  "ingredients": [
+   {
+    "name": "falafel",
+    "qty": 150,
+    "unit": "g",
+    "c": 26,
+    "f": 13.5,
+    "p": 7,
+    "st": 20
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 250,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   },
+   {
+    "name": "komkommer, tomaat, paprika en sla",
+    "qty": 400,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.2,
+    "p": 1.2
+   },
+   {
+    "name": "yoghurt met citroen",
+    "qty": 2,
+    "unit": "el",
+    "c": 4,
+    "f": 3,
+    "p": 4,
+    "el": 25
+   }
+  ],
+  "steps": "Verwarm de falafel in de oven of airfryer.\nSnijd de groente en verdeel over een kom.\nLeg de falafel en cottage cheese erop en maak af met yoghurt met een kneepje citroen.",
+  "notes": "Volgens schema per persoon: 380 kcal, 25 g eiwit.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399996000,
+  "updated": 1798399996000
+ },
+ {
+  "id": "slunchfalafelbowlbrood",
+  "title": "Falafelbowl met een halve snee brood",
+  "category": "Lunch",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "bowl"
+  ],
+  "ingredients": [
+   {
+    "name": "falafel",
+    "qty": 150,
+    "unit": "g",
+    "c": 26,
+    "f": 13.5,
+    "p": 7,
+    "st": 20
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 250,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   },
+   {
+    "name": "komkommer, tomaat, paprika en sla",
+    "qty": 400,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.2,
+    "p": 1.2
+   },
+   {
+    "name": "yoghurt met citroen",
+    "qty": 2,
+    "unit": "el",
+    "c": 4,
+    "f": 3,
+    "p": 4,
+    "el": 25
+   },
+   {
+    "name": "zuurdesembrood (snee)",
+    "qty": 1.0,
+    "unit": "stuk",
+    "c": 47,
+    "f": 1.5,
+    "p": 9,
+    "st": 50
+   }
+  ],
+  "steps": "Verwarm de falafel in de oven of airfryer.\nSnijd de groente en verdeel over een kom.\nLeg de falafel en cottage cheese erop en maak af met yoghurt met een kneepje citroen.\nEet de halve snee zuurdesem erbij.",
+  "notes": "Volgens schema per persoon: 440 kcal, 27 g eiwit. Kies op deze dag rijstwafels met pindakaas als een van je 2 snacks. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399995000,
+  "updated": 1798399995000
+ },
+ {
+  "id": "slunchpestobrood",
+  "title": "Pestobrood met gebakken groente en cottage cheese",
+  "category": "Lunch",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "zuurdesembrood (snee)",
+    "qty": 3.0,
+    "unit": "stuk",
+    "c": 47,
+    "f": 1.5,
+    "p": 9,
+    "st": 50
+   },
+   {
+    "name": "pesto",
+    "qty": 20,
+    "unit": "g",
+    "c": 5,
+    "f": 50,
+    "p": 5,
+    "el": 15
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 250,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   },
+   {
+    "name": "courgette, paprika en tomaat",
+    "qty": 300,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.3,
+    "p": 1.5
+   }
+  ],
+  "steps": "Bak de groente in een koekenpan zonder olie.\nBesmeer het zuurdesembrood met pesto.\nBeleg met de gebakken groente en cottage cheese.",
+  "notes": "Volgens schema per persoon: 395 kcal, 24 g eiwit. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399994000,
+  "updated": 1798399994000
+ },
+ {
+  "id": "savondzalm",
+  "title": "Zalm met aardappel en broccoli",
+  "category": "Avondeten",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "vis"
+  ],
+  "ingredients": [
+   {
+    "name": "zalmfilet",
+    "qty": 250,
+    "unit": "g",
+    "c": 0,
+    "f": 13.5,
+    "p": 20.5,
+    "st": 125
+   },
+   {
+    "name": "aardappel",
+    "qty": 500,
+    "unit": "g",
+    "c": 17,
+    "f": 0.1,
+    "p": 2,
+    "st": 150
+   },
+   {
+    "name": "broccoli",
+    "qty": 500,
+    "unit": "g",
+    "c": 4,
+    "f": 0.4,
+    "p": 3.5,
+    "st": 400
+   },
+   {
+    "name": "yoghurt met citroen",
+    "qty": 2,
+    "unit": "el",
+    "c": 4,
+    "f": 3,
+    "p": 4,
+    "el": 25
+   }
+  ],
+  "steps": "Kook de aardappels in ongeveer 20 minuten gaar.\nBak of pof de zalm in 12-15 minuten gaar.\nKook of stoom de broccoli in 4-5 minuten beetgaar.\nServeer met yoghurt met een kneepje citroen.",
+  "notes": "Volgens schema per persoon: 545 kcal, 38 g eiwit. Vis, kip, aardappel en groente rauw gewogen, rijst droog gewogen.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399993000,
+  "updated": 1798399993000
+ },
+ {
+  "id": "savondkipwok",
+  "title": "Kipwok met rijst",
+  "category": "Avondeten",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "kip"
+  ],
+  "ingredients": [
+   {
+    "name": "kipfilet",
+    "qty": 260,
+    "unit": "g",
+    "c": 0,
+    "f": 2,
+    "p": 23
+   },
+   {
+    "name": "zilvervliesrijst (droog)",
+    "qty": 130,
+    "unit": "g",
+    "c": 74,
+    "f": 2.5,
+    "p": 7.5
+   },
+   {
+    "name": "wokgroente",
+    "qty": 500,
+    "unit": "g",
+    "c": 5,
+    "f": 0.3,
+    "p": 2
+   },
+   {
+    "name": "olie",
+    "qty": 4,
+    "unit": "tl",
+    "c": 0,
+    "f": 100,
+    "p": 0,
+    "el": 15
+   }
+  ],
+  "steps": "Kook de rijst volgens de verpakking.\nSnijd de kipfilet in reepjes en bak in de olie goudbruin.\nVoeg de wokgroente toe en wok 4-5 minuten mee.\nServeer met de rijst.",
+  "notes": "Volgens schema per persoon: 540 kcal, 40 g eiwit. Vis, kip, aardappel en groente rauw gewogen, rijst droog gewogen.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399992000,
+  "updated": 1798399992000
+ },
+ {
+  "id": "savondpangasius",
+  "title": "Pangasius met kikkererwten",
+  "category": "Avondeten",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "vis"
+  ],
+  "ingredients": [
+   {
+    "name": "pangasiusfilet",
+    "qty": 340,
+    "unit": "g",
+    "c": 0,
+    "f": 2.5,
+    "p": 15
+   },
+   {
+    "name": "kikkererwten (blik, uitgelekt)",
+    "qty": 200,
+    "unit": "g",
+    "c": 16,
+    "f": 2.8,
+    "p": 7.5
+   },
+   {
+    "name": "courgette, paprika en tomaat",
+    "qty": 500,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.3,
+    "p": 1.5
+   },
+   {
+    "name": "olie",
+    "qty": 4,
+    "unit": "tl",
+    "c": 0,
+    "f": 100,
+    "p": 0,
+    "el": 15
+   },
+   {
+    "name": "zuurdesembrood (snee)",
+    "qty": 2,
+    "unit": "stuk",
+    "c": 47,
+    "f": 1.5,
+    "p": 9,
+    "st": 50
+   }
+  ],
+  "steps": "Bak de groente in de helft van de olie.\nVoeg de kikkererwten toe en warm mee.\nBak de pangasius in de rest van de olie in 3-4 minuten per kant gaar.\nServeer met het zuurdesembrood.",
+  "notes": "Volgens schema per persoon: 545 kcal, 38 g eiwit. Vis, kip, aardappel en groente rauw gewogen, rijst droog gewogen. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399991000,
+  "updated": 1798399991000
+ },
+ {
+  "id": "savondkipwraplimoen",
+  "title": "Kipwrap met kwark-limoensaus",
+  "category": "Avondeten",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "kip",
+   "wrap"
+  ],
+  "ingredients": [
+   {
+    "name": "kipfilet",
+    "qty": 160,
+    "unit": "g",
+    "c": 0,
+    "f": 2,
+    "p": 23
+   },
+   {
+    "name": "volkoren wrap",
+    "qty": 2,
+    "unit": "stuk",
+    "c": 47,
+    "f": 7.2,
+    "p": 9.5,
+    "st": 62
+   },
+   {
+    "name": "gemengde groente",
+    "qty": 400,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.2,
+    "p": 1.2
+   },
+   {
+    "name": "olijfolie",
+    "qty": 2,
+    "unit": "tl",
+    "c": 0,
+    "f": 100,
+    "p": 0,
+    "el": 15
+   },
+   {
+    "name": "mais (blik, uitgelekt)",
+    "qty": 240,
+    "unit": "g",
+    "c": 15,
+    "f": 1.2,
+    "p": 3
+   },
+   {
+    "name": "kwark 1,5% vet",
+    "qty": 200,
+    "unit": "g",
+    "c": 3.3,
+    "f": 1.5,
+    "p": 10
+   },
+   {
+    "name": "limoen",
+    "qty": 1.0,
+    "unit": "stuk",
+    "c": 5,
+    "f": 0.2,
+    "p": 0.7,
+    "st": 60
+   },
+   {
+    "name": "knoflook",
+    "qty": 2,
+    "unit": "stuk",
+    "c": 28,
+    "f": 0.5,
+    "p": 6,
+    "st": 5
+   }
+  ],
+  "steps": "Roer de kwark met limoensap en geperste knoflook tot een saus.\nBak de kipfilet in reepjes in de olie.\nVerwarm de wrap kort in een droge pan.\nVul de wrap met groente, mais, kip en saus.",
+  "notes": "Volgens schema per persoon: 530 kcal, 39 g eiwit. Vis, kip, aardappel en groente rauw gewogen, rijst droog gewogen. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399990000,
+  "updated": 1798399990000
+ },
+ {
+  "id": "savondkipwrapfeta",
+  "title": "Kipwrap met feta en cottage cheese",
+  "category": "Avondeten",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "kip",
+   "wrap"
+  ],
+  "ingredients": [
+   {
+    "name": "kipfilet",
+    "qty": 160,
+    "unit": "g",
+    "c": 0,
+    "f": 2,
+    "p": 23
+   },
+   {
+    "name": "volkoren wrap",
+    "qty": 2,
+    "unit": "stuk",
+    "c": 47,
+    "f": 7.2,
+    "p": 9.5,
+    "st": 62
+   },
+   {
+    "name": "gemengde groente",
+    "qty": 400,
+    "unit": "g",
+    "c": 4.5,
+    "f": 0.2,
+    "p": 1.2
+   },
+   {
+    "name": "olijfolie",
+    "qty": 2,
+    "unit": "tl",
+    "c": 0,
+    "f": 100,
+    "p": 0,
+    "el": 15
+   },
+   {
+    "name": "feta",
+    "qty": 90,
+    "unit": "g",
+    "c": 1,
+    "f": 22,
+    "p": 15.5
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 100,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   }
+  ],
+  "steps": "Bak de kipfilet in reepjes in de olie.\nVerwarm de wrap kort in een droge pan.\nVul de wrap met groente, kip, verkruimelde feta en cottage cheese.",
+  "notes": "Volgens schema per persoon: 535 kcal, 39 g eiwit. Vis, kip, aardappel en groente rauw gewogen, rijst droog gewogen. Waarden zijn afgeronde gemiddelden. Brood, crackers en wraps verschillen per merk: controleer het etiket. Zuurdesem: 50 g per snee (± 240 kcal per 100 g).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399989000,
+  "updated": 1798399989000
+ },
+ {
+  "id": "ssnackrijstwafelpindakaas",
+  "title": "Rijstwafels met pindakaas",
+  "category": "Snack",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "rijstwafel",
+    "qty": 4,
+    "unit": "stuk",
+    "c": 80,
+    "f": 3,
+    "p": 8,
+    "st": 8.5
+   },
+   {
+    "name": "pindakaas",
+    "qty": 20,
+    "unit": "g",
+    "c": 13,
+    "f": 50,
+    "p": 25,
+    "el": 16
+   }
+  ],
+  "steps": "Besmeer de rijstwafels met pindakaas.",
+  "notes": "Volgens schema per persoon: 125 kcal, 4 g eiwit.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399988000,
+  "updated": 1798399988000
+ },
+ {
+  "id": "ssnackkwarkbessen",
+  "title": "Kwark met blauwe bessen",
+  "category": "Snack",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "kwark 1,5% vet",
+    "qty": 300,
+    "unit": "g",
+    "c": 3.3,
+    "f": 1.5,
+    "p": 10
+   },
+   {
+    "name": "blauwe bessen",
+    "qty": 200,
+    "unit": "g",
+    "c": 11,
+    "f": 0.3,
+    "p": 0.7
+   }
+  ],
+  "steps": "Schep de kwark in een kom en doe de blauwe bessen erover.",
+  "notes": "Volgens schema per persoon: 150 kcal, 14 g eiwit.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399987000,
+  "updated": 1798399987000
+ },
+ {
+  "id": "ssnackrijstwafelkip",
+  "title": "Rijstwafels met kip en cottage cheese",
+  "category": "Snack",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "rijstwafel",
+    "qty": 4,
+    "unit": "stuk",
+    "c": 80,
+    "f": 3,
+    "p": 8,
+    "st": 8.5
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 120,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   },
+   {
+    "name": "kipfilet",
+    "qty": 60,
+    "unit": "g",
+    "c": 0,
+    "f": 2,
+    "p": 23
+   },
+   {
+    "name": "komkommer",
+    "qty": 60,
+    "unit": "g",
+    "c": 2,
+    "f": 0.1,
+    "p": 0.7
+   }
+  ],
+  "steps": "Besmeer de rijstwafels met cottage cheese.\nBeleg met kipfilet en plakjes komkommer.",
+  "notes": "Volgens schema per persoon: 155 kcal, 15 g eiwit.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399986000,
+  "updated": 1798399986000
+ },
+ {
+  "id": "ssnackrijstwafeltonijn",
+  "title": "Rijstwafels met tonijn",
+  "category": "Snack",
+  "servings": 2,
+  "time": 0,
+  "tags": [
+   "vis"
+  ],
+  "ingredients": [
+   {
+    "name": "rijstwafel",
+    "qty": 4,
+    "unit": "stuk",
+    "c": 80,
+    "f": 3,
+    "p": 8,
+    "st": 8.5
+   },
+   {
+    "name": "tonijn in water (uitgelekt)",
+    "qty": 100,
+    "unit": "g",
+    "c": 0,
+    "f": 1,
+    "p": 25
+   },
+   {
+    "name": "cottage cheese",
+    "qty": 60,
+    "unit": "g",
+    "c": 3.5,
+    "f": 4.5,
+    "p": 12
+   }
+  ],
+  "steps": "Prak de tonijn met de cottage cheese.\nVerdeel over de rijstwafels.",
+  "notes": "Volgens schema per persoon: 150 kcal, 17 g eiwit.",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399985000,
+  "updated": 1798399985000
+ },
+ {
+  "id": "ssnackesnreep",
+  "title": "ESN Dark Chocolate-reep",
+  "category": "Snack",
+  "servings": 2,
+  "time": 0,
+  "tags": [],
+  "ingredients": [
+   {
+    "name": "ESN Dark Chocolate-reep",
+    "qty": 2,
+    "unit": "stuk",
+    "c": 0,
+    "f": 0,
+    "p": 0,
+    "st": 45
+   }
+  ],
+  "steps": "",
+  "notes": "Volgens schema per persoon: 190 kcal. 190 kcal per reep. Vul de koolhydraten, vetten en eiwitten per 100 g in vanaf de verpakking (Bewerken → ingrediënt → Macro's).",
+  "source": "Voedingsschema",
+  "photo": "",
+  "fav": false,
+  "rating": 0,
+  "created": 1798399984000,
+  "updated": 1798399984000
+ }
+]

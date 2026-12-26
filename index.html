@@ -52,9 +52,10 @@ display:flex;align-items:center;gap:6px;min-height:52px}
 .search input{flex:1 1 220px;height:48px;border-radius:14px;border:0;padding:0 16px;font-size:16px;background:#fff;color:#2a1420}
 .search select{height:48px;border-radius:14px;border:0;padding:0 12px;font-size:16px;background:rgba(255,255,255,.18);color:#fff}
 .search select option{color:#2a1420}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+.chip .cn{font-weight:500;opacity:.6;margin-inline-start:2px}
 .chip[aria-pressed=true]{background:var(--aub);color:var(--bg);border-color:var(--aub)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;margin-top:16px}
@@ -317,13 +318,28 @@ kippenbouillon|0.5|0.3|0.5
 zout|0|0|0||18
 peper|0|0|0||6
 gedroogde kruiden|0|0|0||3
-verse kruiden|3|0.5|3`;
+verse kruiden|3|0.5|3
+zuurdesembrood (snee)|47|1.5|9|50
+eiwit (vloeibaar)|0.7|0.2|11
+kwark 1,5% vet|3.3|1.5|10
+proteïnepoeder|8|6|78
+cottage cheese|3.5|4.5|12
+crackers (dun)|68|6|11|8
+snackgroente|4.5|0.2|1.2
+falafel|26|13.5|7|20
+pangasiusfilet|0|2.5|15
+wokgroente|5|0.3|2
+volkoren wrap|47|7.2|9.5|62
+gemengde groente|4.5|0.2|1.2
+rijstwafel|80|3|8|8.5`;
 const BASE=new Map();
 DBTXT.split('\n').forEach(l=>{const [n,c,f,p,st,el]=l.split('|');BASE.set(n.toLowerCase(),{name:n,c:+c,f:+f,p:+p,st:st?+st:0,el:el?+el:0})});
 
 const UNITS=[['g','g'],['ml','ml'],['stuk','stuk'],['el','el'],['tl','tl'],['snuf','snufje']];
-const CATS=['Ontbijt','Lunch','Diner','Soep','Bijgerecht','Salade','Dessert','Gebak','Snack','Drinken','Overig'];
-const CAT_COL={Ontbijt:'#f4b400',Lunch:'#e98a2b',Diner:'#d93a24',Soep:'#c2582f',Bijgerecht:'#7a9a3a',Salade:'#4f9a5b',Dessert:'#c2467a',Gebak:'#a8673a',Snack:'#e0702b',Drinken:'#3a86b5',Overig:'#7a6470'};
+const CATS=['Ontbijt','Lunch','Avondeten','Snack','Fine dining'];
+const CAT_COL={Ontbijt:'#f4b400',Lunch:'#e98a2b',Avondeten:'#d93a24',Snack:'#3a86b5','Fine dining':'#2a1420'};
+const OLD_CAT={Diner:'Avondeten',Soep:'Avondeten',Bijgerecht:'Avondeten',Salade:'Lunch',Dessert:'Snack',Gebak:'Snack',Drinken:'Snack',Overig:'Avondeten'};
+const catOf=r=>CATS.includes(r?.category)?r.category:(OLD_CAT[r?.category]||'Avondeten');
 const S={recipes:new Map(),shop:new Map(),loaded:false,stale:false,err:'',q:'',cat:'',sort:'recent',favOnly:false,
   pers:{},checked:{},done:{},draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
 const $=id=>document.getElementById(id);
@@ -389,7 +405,7 @@ const ahLink=n=>`<a class="ah" href="${esc(ahUrl(n))}" target="_blank" rel="noop
 const mins=m=>{m=+m;if(!m)return'';const h=Math.floor(m/60),x=m%60;return h?(h+' u'+(x?' '+x+' min':'')):x+' min'};
 
 function placeholder(r){
-  const c=CAT_COL[r.category]||CAT_COL.Overig;
+  const c=CAT_COL[catOf(r)]||'#7a6470';
   const l=esc((r.title||'?').trim().charAt(0).toUpperCase());
   return `<svg class="ph" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${c}"/><circle cx="200" cy="150" r="104" fill="#fff" opacity=".22"/><circle cx="200" cy="150" r="78" fill="#fff" opacity=".9"/><circle cx="200" cy="150" r="60" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="3"/><path d="M78 92v42M70 92v26a8 8 0 0 0 16 0V92M78 140v80" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><path d="M322 92c-12 6-14 30-14 46h14v82" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85"/><text x="200" y="172" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="64" fill="${c}">${l}</text></svg>`;
 }
@@ -426,9 +442,9 @@ const kpp=r=>totals(ingOf(r)).k/baseP(r);
 function filtered(){
   const q=S.q.trim().toLowerCase();
   let a=[...S.recipes.values()];
-  if(S.cat)a=a.filter(r=>r.category===S.cat);
+  if(S.cat)a=a.filter(r=>catOf(r)===S.cat);
   if(S.favOnly)a=a.filter(r=>r.fav);
-  if(q)a=a.filter(r=>[r.title,r.category,(r.tags||[]).join(' '),ingOf(r).map(i=>i.name).join(' '),r.notes].join(' ').toLowerCase().includes(q));
+  if(q)a=a.filter(r=>[r.title,catOf(r),(r.tags||[]).join(' '),ingOf(r).map(i=>i.name).join(' '),r.notes].join(' ').toLowerCase().includes(q));
   const by={recent:(x,y)=>(y.created||0)-(x.created||0),az:(x,y)=>String(x.title).localeCompare(String(y.title),'nl'),
     rating:(x,y)=>(y.rating||0)-(x.rating||0),time:(x,y)=>(+x.time||9999)-(+y.time||9999),
     kcal:(x,y)=>kpp(x)-kpp(y),prot:(x,y)=>totals(ingOf(y)).p/baseP(y)-totals(ingOf(x)).p/baseP(x)};
@@ -436,7 +452,7 @@ function filtered(){
 }
 function renderList(){
   setBar('Ollies receptenboek',false);
-  const used=new Set([...S.recipes.values()].map(r=>r.category));
+  const cnt={};for(const r of S.recipes.values()){const c=catOf(r);cnt[c]=(cnt[c]||0)+1}
   view.innerHTML=`
   <section class="hero"><div class="wrap">
     <h1>Wat eten we?</h1>
@@ -458,7 +474,7 @@ function renderList(){
   ${S.canEdit?`<button class="fab" id="fab" aria-label="Nieuw recept">${ICON.plus}</button>`:''}`;
   $('sort').value=S.sort;
   $('chips').innerHTML=[`<button class="chip" data-c="">Alles</button>`,`<button class="chip" data-fav="1">★ Favorieten</button>`,
-    ...CATS.filter(c=>used.has(c)).map(c=>`<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`)].join('');
+    ...CATS.map(c=>`<button class="chip" data-c="${esc(c)}">${esc(c)} <span class="cn">${cnt[c]||0}</span></button>`)].join('');
   markChips();drawGrid();
 }
 function markChips(){
@@ -469,14 +485,14 @@ function drawGrid(){
   const a=filtered(),n=S.recipes.size;
   $('count').textContent=n?`${n} ${n===1?'recept':'recepten'} met voedingswaarden`:'Je recepten, met macro’s per persoon';
   if(!a.length){
-    g.innerHTML=!S.loaded?'':n?`<div class="empty" style="grid-column:1/-1"><h2>Niets gevonden</h2><p>Probeer een ander woord of een andere categorie.</p></div>`
+    g.innerHTML=!S.loaded?'':n?(S.cat&&!S.q?`<div class="empty" style="grid-column:1/-1"><h2>${esc(S.cat)} is nog leeg</h2>${S.canEdit?`<p><a class="btn" href="#nieuw">${ICON.plus} Recept toevoegen</a></p>`:''}</div>`:`<div class="empty" style="grid-column:1/-1"><h2>Niets gevonden</h2><p>Probeer een ander woord of een andere map.</p></div>`)
       :S.canEdit?`<div class="empty" style="grid-column:1/-1"><h2>Je receptenboek is nog leeg</h2><p>Voeg je eerste gerecht toe met ingrediënten; de macro’s worden automatisch berekend.</p><p><a class="btn" href="#nieuw">${ICON.plus} Eerste recept toevoegen</a></p></div>`
       :`<div class="empty" style="grid-column:1/-1"><h2>Nog geen recepten</h2><p>Hier verschijnen de recepten zodra ze zijn toegevoegd.</p></div>`;
     return;
   }
   g.innerHTML=a.map(r=>{const t=totals(ingOf(r)),b=baseP(r);
     return `<a class="card" href="#r-${esc(r.id)}">${photo(r)}<div class="b"><h3>${esc(r.title||'Zonder titel')}</h3>
-    <div class="meta">${r.fav?'<span class="fav">★</span>':''}${t.k?`<span><b>${r0(t.k/b)} kcal</b> p.p.</span><span>${r0(t.p/b)} g eiwit</span>`:''}<span>${esc(r.category||'Overig')}</span>${r.time?`<span>${esc(mins(r.time))}</span>`:''}</div></div></a>`}).join('');
+    <div class="meta">${r.fav?'<span class="fav">★</span>':''}${t.k?`<span><b>${r0(t.k/b)} kcal</b> p.p.</span><span>${r0(t.p/b)} g eiwit</span>`:''}<span>${esc(catOf(r))}</span>${r.time?`<span>${esc(mins(r.time))}</span>`:''}</div></div></a>`}).join('');
 }
 
 /* ---------- detail ---------- */
@@ -493,7 +509,7 @@ function renderDetail(id){
   view.innerHTML=`<div class="wrap">
     <div class="dhero">${photo(r)}</div>
     <div class="dtitle"><h1>${esc(r.title||'Zonder titel')}</h1></div>
-    <div class="tags"><span class="tag">${esc(r.category||'Overig')}</span>${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="tags"><span class="tag">${esc(catOf(r))}</span>${(r.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
     <div class="stats">
       <div class="pers"><button id="minus" aria-label="Eén persoon minder">−</button><div class="n" aria-live="polite">${pp} ${pp===1?'persoon':'personen'}<small>${pp===base?'zoals het recept':'recept is voor '+base}</small></div><button id="plus" aria-label="Eén persoon meer">+</button></div>
       ${r.time?`<div class="stat"><div><small>Tijd</small>${esc(mins(r.time))}</div></div>`:''}
@@ -540,7 +556,7 @@ function renderDetail(id){
 
 /* ---------- edit ---------- */
 const newIng=()=>({k:uid('i'),name:'',qty:'',unit:'g',c:'',f:'',p:'',st:'',el:''});
-function blank(){return{title:'',category:'Diner',tags:'',servings:2,time:'',ing:[newIng()],steps:'',notes:'',source:''}}
+function blank(){return{title:'',category:S.cat||'Avondeten',tags:'',servings:2,time:'',ing:[newIng()],steps:'',notes:'',source:''}}
 function needLogin(t){setBar(t,true);view.innerHTML=`<div class="wrap"><div class="empty"><h2>Log in om dit te gebruiken</h2><p>Alleen bewerkers kunnen recepten toevoegen en de boodschappenlijst gebruiken.</p><p><a class="btn" href="#inloggen">Inloggen</a></p></div></div>`}
 function renderEdit(id){
   if(!S.canEdit)return needLogin(id?'Bewerken':'Nieuw recept');
@@ -548,7 +564,7 @@ function renderEdit(id){
   if(id&&!r){setBar('Bewerken',true);view.innerHTML=`<div class="wrap">${S.loaded?'<div class="empty"><h2>Recept niet gevonden</h2></div>':statusNote()}</div>`;return}
   const key=id||'nieuw';
   if(!S.draft||S.draft.key!==key){
-    S.draft=r?{key,title:r.title||'',category:r.category||'Overig',tags:(r.tags||[]).join(', '),servings:baseP(r),time:r.time||'',
+    S.draft=r?{key,title:r.title||'',category:catOf(r),tags:(r.tags||[]).join(', '),servings:baseP(r),time:r.time||'',
       ing:ingOf(r).map(i=>({k:uid('i'),name:i.name||'',qty:i.qty??'',unit:i.unit||'g',c:i.c??'',f:i.f??'',p:i.p??'',st:i.st||'',el:i.el||''})),
       steps:r.steps||'',notes:r.notes||'',source:r.source||''}:{key,...blank()};
     if(!S.draft.ing.length)S.draft.ing.push(newIng());
@@ -562,7 +578,7 @@ function renderEdit(id){
   view.innerHTML=`<div class="wrap"><form class="f" id="form" novalidate>
     <label>Naam van het gerecht<input type="text" id="f-title" placeholder="Bijv. Kip teriyaki met rijst" value="${esc(d.title)}"></label>
     <div class="two">
-      <label>Categorie<select id="f-category">${CATS.map(c=>`<option ${c===d.category?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+      <label>Map<select id="f-category">${CATS.map(c=>`<option ${c===d.category?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
       <label>Voor hoeveel personen<input type="number" id="f-servings" inputmode="numeric" min="1" max="50" value="${esc(d.servings)}"></label>
       <label>Tijd (minuten)<input type="number" id="f-time" inputmode="numeric" min="0" value="${esc(d.time)}"></label>
     </div>
@@ -713,7 +729,7 @@ async function saveRecipe(id){
     if(S.pendingPhoto){photoId=await uploadPhoto(S.pendingPhoto.blob)}
     const ing=d.ing.filter(i=>i.name.trim()).map(i=>{const o={name:i.name.trim(),qty:num(i.qty),unit:i.unit,c:num(i.c),f:num(i.f),p:num(i.p)};
       if(num(i.st))o.st=num(i.st);if(num(i.el))o.el=num(i.el);return o});
-    const rec={title:d.title.trim(),category:d.category||'Overig',servings:Math.max(1,parseInt(d.servings)||2),time:Math.max(0,parseInt(d.time)||0),
+    const rec={title:d.title.trim(),category:CATS.includes(d.category)?d.category:'Avondeten',servings:Math.max(1,parseInt(d.servings)||2),time:Math.max(0,parseInt(d.time)||0),
       ingredients:ing,steps:String(d.steps||'').trim(),notes:String(d.notes||'').trim(),source:String(d.source||'').trim(),
       tags:String(d.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,20),
       photo:photoId,fav:!!old?.fav,rating:old?.rating||0,created:old?.created||Date.now(),updated:Date.now()};
@@ -809,15 +825,33 @@ function renderAccount(){
     <h1>Account</h1>
     <p>Ingelogd als <b>${esc(S.user.email||'')}</b></p>
     <p class="notice">${S.canEdit?'Je bent bewerker: je kunt recepten toevoegen, wijzigen en verwijderen.':'Je kunt recepten bekijken. Dit e-mailadres staat niet in de lijst met bewerkers, dus wijzigen kan niet.'}</p>
-    ${S.canEdit?'<button class="btn sec" id="backup">Back-up downloaden</button>':''}
+    ${S.canEdit?`<button class="btn" id="imp">Recepten uit je schema importeren</button>
+    <button class="btn sec" id="backup">Back-up downloaden</button>
+    <span class="btn sec file">Back-up terugzetten<input type="file" id="restore" accept="application/json,.json" aria-label="Back-up kiezen"></span>`:''}
     <button class="btn ghost" id="logout">Uitloggen</button>
   </div></div>`;
   $('logout').onclick=async()=>{await sb.auth.signOut();toast('Je bent uitgelogd');go('')};
+  if($('imp'))$('imp').onclick=async()=>{
+    const b=$('imp');b.disabled=true;b.textContent='Importeren…';
+    try{const r=await fetch('data/startrecepten.json',{cache:'no-store'});if(!r.ok)throw new Error('http');await importList(await r.json())}
+    catch(e){toast(e?.code||e?.message&&e.message!=='http'?dbErr(e):'Het schema kon niet worden geladen.')}
+    b.disabled=false;b.textContent='Recepten uit je schema importeren'};
+  if($('restore'))$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const j=JSON.parse(await f.text());await importList(Array.isArray(j)?j:j.recepten||[])}catch(err){toast(err?.code?dbErr(err):'Dit bestand is geen geldige back-up.')}};
   if($('backup'))$('backup').onclick=()=>{
     const data=JSON.stringify({gemaakt:new Date().toISOString(),recepten:[...S.recipes.values()]},null,2);
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
     const d=new Date();a.download=`recepten-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+}
+
+async function importList(list){
+  const todo=list.filter(r=>r&&typeof r.id==='string'&&/^[a-z0-9]+$/.test(r.id)&&r.title&&!S.recipes.has(r.id));
+  if(!todo.length){toast('Alle recepten staan er al in');return}
+  const {error}=await sb.from('recipes').upsert(todo.map(r=>({id:r.id,data:body(r),updated_at:new Date().toISOString()})));
+  if(error)throw error;
+  todo.forEach(r=>S.recipes.set(r.id,r));cacheSave();
+  toast(`${todo.length} ${todo.length===1?'recept':'recepten'} toegevoegd`);go('');
 }
 
 /* ---------- keep a half-typed recipe if the app reloads ---------- */
