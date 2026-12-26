@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ollie en omi&#39;s receptenboek</title>
+<title>Ollie &amp; Omi&#39;s receptenboek</title>
 <meta name="description" content="Persoonlijk receptenboek met ingrediënten, macro's per persoon en een boodschappenlijst.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -201,7 +201,7 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 <body>
 <header class="bar">
   <button class="ib" id="back" aria-label="Terug" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <span class="t" id="bartitle">Ollie en omi&#39;s receptenboek</span>
+  <span class="t" id="bartitle">Ollie &amp; Omi&#39;s receptenboek</span>
   <button class="ib" id="cart" aria-label="Boodschappenlijst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg><span class="badge" id="cartn" hidden>0</span></button>
   <button class="ib" id="acct" aria-label="Inloggen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </header>
@@ -212,7 +212,7 @@ ul.shopl small{display:block;color:var(--muted);font-size:13px}
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='5';
+const APP_VERSION='6';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -455,7 +455,7 @@ function filtered(){
   return a.sort(by[S.sort]||by.recent);
 }
 function renderList(){
-  setBar('Ollie en omi\'s receptenboek',false);
+  setBar('Ollie & Omi\'s receptenboek',false);
   const cnt={};for(const r of S.recipes.values()){const c=catOf(r);cnt[c]=(cnt[c]||0)+1}
   view.innerHTML=`
   <section class="hero"><div class="wrap">
