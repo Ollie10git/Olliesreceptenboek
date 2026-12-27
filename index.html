@@ -217,6 +217,16 @@ ul.pl li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px
 .pst button{width:34px;height:34px;border-radius:10px;border:0;background:var(--bg);font-size:18px;font-weight:700}
 .pst span{min-width:2.2em;text-align:center;font-weight:600;font-size:14px}
 .day .split{height:8px;margin:10px 0 4px}
+ul.pl li{flex-wrap:wrap}
+.adjs{flex:1 0 100%;margin:2px 0 2px;padding:6px 10px;background:var(--bg);border-radius:12px}
+.adj{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;font-size:14px}
+.adj em{font-style:normal;color:var(--muted);font-size:12px}
+.adj.ch>span{font-weight:700}
+.adj .pst span{min-width:4.6em;font-size:13px}
+.adj .pst button{background:var(--card)}
+.adjf{display:flex;gap:14px;flex-wrap:wrap}
+.lnk{border:0;background:none;padding:6px 0;font-size:14px;font-weight:600;color:var(--tom);text-decoration:underline;min-height:32px}
+.adjs .fine{display:block;font-size:12px;margin:0}
 .dt{font-size:13px;color:var(--muted);margin:0 0 8px}
 .addp{height:40px;margin-top:6px}
 .modal .box.big{max-width:560px;max-height:86vh;display:flex;flex-direction:column}
@@ -258,7 +268,7 @@ ul.pl li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='14';
+const APP_VERSION='15';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -391,7 +401,7 @@ const CAT_COL={Ontbijt:'#a9cbdd',Lunch:'#fff1b5',Avondeten:'#43302e',Bijgerechte
 const OLD_CAT={Diner:'Avondeten',Soep:'Avondeten',Bijgerecht:'Bijgerechten',Salade:'Lunch',Dessert:'Snack',Gebak:'Snack',Drinken:'Snack',Overig:'Avondeten'};
 const catOf=r=>CATS.includes(r?.category)?r.category:(OLD_CAT[r?.category]||'Avondeten');
 const S={recipes:new Map(),shop:new Map(),loaded:false,stale:false,err:'',q:'',cat:'',sort:'recent',favOnly:false,
-  pers:{},checked:{},done:{},optOn:{},plan:new Map(),weekStart:null,planMissing:false,draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
+  pers:{},checked:{},done:{},optOn:{},adjOpen:new Set(),plan:new Map(),weekStart:null,planMissing:false,draft:null,pendingPhoto:null,removePhoto:false,user:null,canEdit:false,login:{email:'',msg:'',err:false,busy:false}};
 const $=id=>document.getElementById(id);
 const view=$('view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -423,7 +433,7 @@ function grams(i){
 function macro(i,f=1){
   const g=grams(i);if(g==null)return{c:0,f:0,p:0,k:0,miss:true};
   const c=g*num(i.c)/100*f,fa=g*num(i.f)/100*f,p=g*num(i.p)/100*f;
-  return{c,f:fa,p,k:4*c+9*fa+4*p,miss:!(num(i.c)||num(i.f)||num(i.p))&&i.unit!=='snuf'&&g>0}
+  return{c,f:fa,p,k:4*c+9*fa+4*p,miss:!(num(i.c)||num(i.f)||num(i.p))&&i.unit!=='snuf'&&g>=3}
 }
 const optIn=(i,n,on)=>!i.opt||on===true||(on instanceof Set&&on.has(n));
 function totals(ings,f=1,on){
@@ -449,7 +459,9 @@ function fmtQty(v,unit){
 function ingText(i,f=1){
   const q=fmtQty(num(i.qty)*f,i.unit);
   if(i.unit==='snuf')return(q&&q!=='1'?q+' snufjes ':'snufje ')+i.name;
-  if(i.unit==='stuk')return(q?q+' × ':'')+i.name;
+  if(i.unit==='stuk'){const st=num(i.st),nm=String(i.name||'');
+    if(/\(snee\)/i.test(nm)){const v=num(i.qty)*f;return `${q||''} ${v>0&&v<=1?'snee':'sneeën'} ${nm.replace(/\s*\(snee\)/i,'')}${st?` (à ${r0(st)} g)`:''}`.trim()}
+    return(q?q+' × ':'')+nm+(st?` (à ${r0(st)} g)`:'')}
   return(q?q+' '+i.unit+' ':'')+i.name;
 }
 const ahUrl=n=>'https://www.ah.nl/zoeken?query='+encodeURIComponent(String(n||'').replace(/\s*\(.*?\)\s*/g,' ').trim());
@@ -963,7 +975,11 @@ const dayLabel=d=>`${DAYN[(d.getDay()+6)%7]} ${d.getDate()} ${MON[d.getMonth()]}
 function isoWeek(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+3-(x.getUTCDay()+6)%7);const y=new Date(Date.UTC(x.getUTCFullYear(),0,4));return 1+Math.round(((x-y)/864e5-3+(y.getUTCDay()+6)%7)/7)}
 function perPortion(r,on){const t=totals(ingOf(r),1,on),b=baseP(r);return{c:t.c/b,f:t.f/b,p:t.p/b,k:t.k/b}}
 const planItems=id=>(S.plan.get(id)?.items||[]);
-function dayTotals(id){const t={c:0,f:0,p:0,k:0,n:0};for(const it of planItems(id)){const r=S.recipes.get(it.rid);if(!r)continue;const m=perPortion(r,new Set(it.opt||[])),n=num(it.n)||1;t.c+=m.c*n;t.f+=m.f*n;t.p+=m.p*n;t.k+=m.k*n;t.n++}return t}
+// ingredients of a planned recipe with the quantities adjusted in the weekschema (it.q = {index: qty per portion})
+function planIngs(r,it){const b=baseP(r),q=it.q||{};return ingOf(r).map((g,gi)=>q[gi]!=null?{...g,qty:num(q[gi])*b}:g)}
+function itemMacros(r,it){const b=baseP(r),t=totals(planIngs(r,it),1,new Set(it.opt||[]));return{c:t.c/b,f:t.f/b,p:t.p/b,k:t.k/b}}
+const adjStep=(g,v)=>g.unit==='stuk'||g.unit==='el'||g.unit==='tl'?0.5:v>=200?25:10;
+function dayTotals(id){const t={c:0,f:0,p:0,k:0,n:0};for(const it of planItems(id)){const r=S.recipes.get(it.rid);if(!r)continue;const m=itemMacros(r,it),n=num(it.n)||1;t.c+=m.c*n;t.f+=m.f*n;t.p+=m.p*n;t.k+=m.k*n;t.n++}return t}
 const planErr=e=>S.planMissing||/does not exist|schema cache|42P01|PGRST205/i.test(String(e?.message||'')+String(e?.code||''))?'Het weekschema is nog niet ingesteld in Supabase.':dbErr(e);
 async function savePlanDay(id,items){
   const old=S.plan.get(id);
@@ -1003,6 +1019,11 @@ function renderWeek(){
     if(!items[i])return;
     if(b.dataset.a==='rm')items.splice(i,1);
     else if(b.dataset.a==='opt'){const o=+b.dataset.o,cur=new Set(items[i].opt||[]);cur.has(o)?cur.delete(o):cur.add(o);items[i]={...items[i],opt:[...cur]}}
+    else if(b.dataset.a==='adjt'){const k=id+':'+i;S.adjOpen.has(k)?S.adjOpen.delete(k):S.adjOpen.add(k);return render()}
+    else if(b.dataset.a==='adjr'){const {q,...rest}=items[i];items[i]=rest}
+    else if(b.dataset.a==='q+'||b.dataset.a==='q-'){const r=S.recipes.get(items[i].rid);if(!r)return;const o=+b.dataset.o,g=planIngs(r,items[i])[o],base=num(ingOf(r)[o].qty)/baseP(r);
+      const v=num(g.qty)/baseP(r),st=adjStep(g,Math.max(v,base));let nv=b.dataset.a==='q+'?v+st:v-st;nv=Math.max(0,Math.round(nv/st)*st);
+      const q={...(items[i].q||{})};if(Math.abs(nv-base)<1e-9)delete q[o];else q[o]=nv;items[i]={...items[i],q};if(!Object.keys(q).length)delete items[i].q}
     else if(b.dataset.a==='inc')items[i]={...items[i],n:Math.min(10,(num(items[i].n)||1)+0.5)};
     else if(b.dataset.a==='dec'){const n=(num(items[i].n)||1)-0.5;if(n<0.5)return;items[i]={...items[i],n}}
     savePlanDay(id,items);
@@ -1015,15 +1036,28 @@ function dayCard(d,today){
   const ek={c:t.c*4,f:t.f*9,p:t.p*4},es=ek.c+ek.f+ek.p||1;
   return `<section class="day${id===today?' today':''}" data-d="${id}" aria-label="${esc(dayLabel(d))}">
     <div class="day-h"><h2>${esc(dayLabel(d))}${id===today?' <span class="tg">vandaag</span>':''}</h2>${t.n?`<div class="dk"><b>${r0(t.k)}</b> kcal</div>`:''}</div>
-    ${rows.length?`<ul class="pl">${rows.map(x=>{const n=num(x.n)||1,os=new Set(x.opt||[]),m=x.r?perPortion(x.r,os):null;return `<li>
+    ${rows.length?`<ul class="pl">${rows.map(x=>{const n=num(x.n)||1,os=new Set(x.opt||[]),m=x.r?itemMacros(x.r,x):null;return `<li>
       <div class="pn">${x.r?`<a href="#r-${esc(x.rid)}">${esc(x.r.title)}</a><small>${esc(catOf(x.r))} · ${r0(m.k*n)} kcal · ${r0(m.p*n)} g eiwit</small>${ingOf(x.r).some(g=>g.opt)?`<div class="ocs"><small>Optioneel:</small>${ingOf(x.r).map((g,gi)=>g.opt?`<button type="button" class="oc" data-a="opt" data-i="${x.i}" data-o="${gi}" aria-pressed="${os.has(gi)}"><i>${os.has(gi)?'✓':''}</i>${esc(g.name)}</button>`:'').join('')}</div>`:''}`:'<span class="fine">Recept verwijderd</span>'}</div>
       <div class="pst"><button type="button" data-a="dec" data-i="${x.i}" aria-label="Minder porties">−</button><span>${fmtQty(n,'stuk')}×</span><button type="button" data-a="inc" data-i="${x.i}" aria-label="Meer porties">+</button></div>
-      <button type="button" class="x" data-a="rm" data-i="${x.i}" aria-label="Weghalen">×</button></li>`}).join('')}</ul>
+      <button type="button" class="x" data-a="rm" data-i="${x.i}" aria-label="Weghalen">×</button>${x.r?adjBlock(x,id):''}</li>`}).join('')}</ul>
       <div class="split" title="Verdeling van de energie">${[['c','--mc'],['f','--mf'],['p','--mp']].map(([k,v])=>`<i style="width:${(ek[k]/es*100).toFixed(1)}%;background:var(${v})"></i>`).join('')}</div>
       <div class="dt"><i class="dot" style="background:var(--mc)"></i>${r0(t.c)} g koolh. &nbsp;<i class="dot" style="background:var(--mf)"></i>${r0(t.f)} g vet &nbsp;<i class="dot" style="background:var(--mp)"></i>${r0(t.p)} g eiwit</div>`
       :'<p class="fine" style="margin:6px 0 4px">Nog niets gepland.</p>'}
     <button type="button" class="btn sec addp" data-a="add">${ICON.plus} Gerecht</button>
   </section>`;
+}
+function adjBlock(x,id){
+  const r=x.r,b=baseP(r),ings=planIngs(r,x),open=S.adjOpen.has(id+':'+x.i),q=x.q||{};
+  const row=(g,gi)=>{const v=num(g.qty)/b,base=num(ingOf(r)[gi].qty)/b,ch=q[gi]!=null&&Math.abs(v-base)>1e-9,sn=/\(snee\)/i.test(g.name);
+    const unit=g.unit==='stuk'?(sn?(v>0&&v<=1?'snee':'sneeën'):'st.'):g.unit;
+    const nm=String(g.name).replace(/\s*\(snee\)/i,'')+(g.unit==='stuk'&&num(g.st)?` <em>à ${r0(g.st)} g</em>`:'');
+    return `<div class="adj${ch?' ch':''}"><span>${nm}</span><div class="pst"><button type="button" data-a="q-" data-i="${x.i}" data-o="${gi}" aria-label="Minder ${esc(g.name)}">−</button><span>${fmtQty(v,g.unit)||'0'} ${esc(unit)}</span><button type="button" data-a="q+" data-i="${x.i}" data-o="${gi}" aria-label="Meer ${esc(g.name)}">+</button></div></div>`};
+  const list=ings.map((g,gi)=>({g,gi})).filter(({g})=>g.name&&!g.opt&&g.unit!=='snuf');
+  const quick=list.filter(({g})=>g.unit==='stuk'),rest=list.filter(({g})=>g.unit!=='stuk'),adj=Object.keys(q).length>0;
+  return `<div class="adjs">${quick.map(({g,gi})=>row(g,gi)).join('')}
+    ${open?rest.map(({g,gi})=>row(g,gi)).join(''):''}
+    <div class="adjf">${rest.length?`<button type="button" class="lnk" data-a="adjt" data-i="${x.i}">${open?'Minder tonen':'Hoeveelheden aanpassen'}</button>`:''}${adj?`<button type="button" class="lnk" data-a="adjr" data-i="${x.i}">Zoals het recept</button>`:''}</div>
+    <small class="fine">Per portie.</small></div>`;
 }
 function pickRecipes(id){
   const list=[...S.recipes.values()].sort((a,b)=>CATS.indexOf(catOf(a))-CATS.indexOf(catOf(b))||String(a.title).localeCompare(String(b.title),'nl'));
@@ -1066,7 +1100,7 @@ function planRecipe(rid){
 function weekShop(){
   const ws=S.weekStart,acc=new Map();
   for(let i=0;i<7;i++)for(const it of planItems(dayId(addDays(ws,i)))){const r=S.recipes.get(it.rid);if(!r)continue;const f=(num(it.n)||1)/baseP(r),os=new Set(it.opt||[]);
-    for(const [gi,g] of ingOf(r).entries()){if(!g.name||(g.opt&&!os.has(gi)))continue;const k=String(g.name).trim().toLowerCase()+'|'+g.unit,e=acc.get(k);
+    for(const [gi,g] of planIngs(r,it).entries()){if(!g.name||(g.opt&&!os.has(gi))||!num(g.qty))continue;const k=String(g.name).trim().toLowerCase()+'|'+g.unit,e=acc.get(k);
       if(e)e.qty+=num(g.qty)*f;else acc.set(k,{...g,qty:num(g.qty)*f})}}
   const list=[...acc.values()];
   if(!list.length)return toast('Er staat nog niets in deze week');
