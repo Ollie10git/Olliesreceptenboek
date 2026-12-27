@@ -14,3 +14,4 @@ Bestanden:
 ## Nieuwe versie uitrollen
 Verhoog bij elke wijziging `APP_VERSION` in `index.html` én `version` in `version.json` (zelfde waarde).
 De app ziet dan dat er een nieuwe versie is en toont de melding "Nieuwe versie beschikbaar".
+Verander je het icoon, geef de bestanden in `icons/` dan een nieuwe naam (bijv. `-v3`) en pas de verwijzingen in `index.html` en `manifest.webmanifest` aan: iOS onthoudt het icoon op bestandsnaam.

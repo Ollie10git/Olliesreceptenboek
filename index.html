@@ -9,9 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recepten">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
 <meta name="theme-color" content="#43302e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -258,7 +258,7 @@ ul.pl li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px
 <script>
 {
 /* ---------- Supabase ---------- */
-const APP_VERSION='13';
+const APP_VERSION='14';
 const SB_URL='https://mlttrwxttqxzxsccwixj.supabase.co';
 const SB_KEY='sb_publishable_Fk0aAlyHqixo8Eg_BjuWoA_FNJ0sINX';
 const SB_READY=!!window.supabase&&!/^VUL_/.test(SB_KEY);
@@ -1078,7 +1078,7 @@ function weekShop(){
 /* ---------- app updates ---------- */
 async function hardReload(){
   toast('Nieuwste versie ophalen…');
-  try{await Promise.all(['./','index.html','manifest.webmanifest','vendor/supabase.js','data/startrecepten.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}catch(e){}
+  try{await Promise.all(['./','index.html','manifest.webmanifest?v=2','icons/apple-touch-icon-v2.png','icons/icon-192-v2.png','icons/icon-512-v2.png','vendor/supabase.js','data/startrecepten.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}catch(e){}
   location.replace(location.pathname+'?v='+Date.now()+location.hash);
 }
 let updShown=false;
